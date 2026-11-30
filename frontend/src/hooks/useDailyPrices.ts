@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { buildBaseDailyPrices, businessDate } from "@/lib/dailyPrices";
+import { buildBaseDailyPrices, businessDate, DailyPriceLimitError } from "@/lib/dailyPrices";
 import { openDailyPrices, saveDailyPriceDrafts } from "@/lib/dailyPriceRepository";
 import type { Catalog } from "@/types/catalog";
 import type { DailyPrice, DailyPriceDraft } from "@/types/dailyPrice";
@@ -94,7 +94,11 @@ export function useDailyPrices(catalog: Catalog | null): UseDailyPricesResult {
         setRows(saved);
         return true;
       } catch (cause: unknown) {
-        setError("No se pudieron guardar los precios. Conserva los datos y vuelve a intentar.");
+        setError(
+          cause instanceof DailyPriceLimitError
+            ? cause.message
+            : "No se pudieron guardar los precios. Conserva los datos y vuelve a intentar.",
+        );
         console.warn("DAILY_PRICES_SAVE_FAILED", cause);
         return false;
       } finally {

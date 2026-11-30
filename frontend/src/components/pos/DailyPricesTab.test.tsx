@@ -78,6 +78,28 @@ describe("DailyPricesTab", () => {
     expect(screen.getByText("El precio normal es obligatorio.")).toBeInTheDocument();
   });
 
+  it("rechaza precios mayores a $300.00 y acepta el límite", async () => {
+    const onSave = renderTab();
+    const normal = screen.getByLabelText("Precio normal de Pierna y muslo");
+
+    fireEvent.change(normal, { target: { value: "1000" } });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar precios" }));
+
+    expect(onSave).not.toHaveBeenCalled();
+    expect(screen.getByText("El precio máximo es $300.00.")).toBeInTheDocument();
+    expect(normal).toHaveAttribute("aria-invalid", "true");
+
+    fireEvent.change(normal, { target: { value: "300.00" } });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar precios" }));
+
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(onSave.mock.calls[0]?.[0]).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ productId: "prd-pierna", normal: "300.00" }),
+      ]),
+    );
+  });
+
   it("conserva un borrador sin guardar cuando la hoja se refresca", () => {
     const onSave = vi.fn().mockResolvedValue(true);
     const { rerender } = render(

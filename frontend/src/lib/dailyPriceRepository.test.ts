@@ -92,6 +92,25 @@ describe("openDailyPrices", () => {
     expect(second.rows.find((row) => row.productId === "prd-pierna")?.normalPriceCents).toBe(16000);
   });
 
+  it("rechaza persistir un precio mayor a $300.00", async () => {
+    const db = newDb();
+    const catalog = makeCatalog();
+    await openDailyPrices(catalog, new Date("2026-11-13T18:00:00Z"), db);
+
+    await expect(
+      saveDailyPriceDrafts(
+        catalog,
+        "2026-11-13",
+        [{ productId: "prd-pierna", normal: "300.01", promotion: "", wholesale: "" }],
+        new Date("2026-11-13T19:00:00Z"),
+        db,
+      ),
+    ).rejects.toThrow("El precio máximo es $300.00.");
+
+    const row = await db.dailyPrices.get("2026-11-13:prd-pierna");
+    expect(row?.normalPriceCents).toBe(15000);
+  });
+
   it("conserva la hoja después de reescribir el catálogo", async () => {
     const db = newDb();
     const catalog = makeCatalog();

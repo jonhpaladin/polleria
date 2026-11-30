@@ -3,7 +3,7 @@ import {
   buildBaseDailyPrices,
   businessDate,
   copyDailyPrices,
-  parseOptionalPrice,
+  parseDailyPrice,
 } from "@/lib/dailyPrices";
 import type { Catalog, Cents } from "@/types/catalog";
 import type { DailyPrice, DailyPriceDraft } from "@/types/dailyPrice";
@@ -107,13 +107,13 @@ export async function saveDailyPriceDrafts(
     const rows = current.map((row) => {
       const draft = byProduct.get(row.productId);
       if (!draft) return row;
-      const normal = parseOptionalPrice(draft.normal);
+      const normal = parseDailyPrice(draft.normal);
       if (normal === null) throw new Error("El precio normal es obligatorio");
       return {
         ...row,
         normalPriceCents: normal as Cents,
-        promotionPriceCents: parseOptionalPrice(draft.promotion),
-        wholesalePriceCents: parseOptionalPrice(draft.wholesale),
+        promotionPriceCents: parseDailyPrice(draft.promotion),
+        wholesalePriceCents: parseDailyPrice(draft.wholesale),
         updatedAtUtc,
       };
     });

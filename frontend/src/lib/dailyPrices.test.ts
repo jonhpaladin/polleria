@@ -5,6 +5,7 @@ import {
   businessDate,
   copyDailyPrices,
   dailyPriceToDraft,
+  parseDailyPrice,
   parseOptionalPrice,
   selectDailyPrice,
   validateManualPrice,
@@ -125,6 +126,20 @@ describe("parseOptionalPrice", () => {
     expect(() => parseOptionalPrice("0.00")).toThrow("mayor que cero");
     expect(() => parseOptionalPrice("150.555")).toThrow();
     expect(() => parseOptionalPrice("abc")).toThrow();
+  });
+});
+
+describe("parseDailyPrice", () => {
+  it("acepta hasta $300.00 y rechaza un centavo más", () => {
+    expect(parseDailyPrice("300.00")).toBe(30000);
+    expect(parseDailyPrice("299.99")).toBe(29999);
+    expect(() => parseDailyPrice("300.01")).toThrow("El precio máximo es $300.00.");
+  });
+
+  it("deja vacío como null y conserva los errores de formato", () => {
+    expect(parseDailyPrice("")).toBeNull();
+    expect(() => parseDailyPrice("1000")).toThrow("El precio máximo es $300.00.");
+    expect(() => parseDailyPrice("abc")).toThrow();
   });
 });
 

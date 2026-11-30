@@ -1,8 +1,8 @@
 # MEMORY.md — Memoria de Arquitectura y Estado del POS
 Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo que ya no te aporte
 
-## Estado actual (2026-11-26)
-- Specs 001, 002, 003, 004, 005, 006, 007, 008, 009, 011, 012 y 013 cerradas; solo 010 condicional.
+## Estado actual (2026-11-30)
+- Specs 001…009, 011, 012 y 013 cerradas; 014 activa; 010 condicional.
 - 009 cerrada por ratificación: impresión 58 mm por BLE/WebUSB y fallback `window.print()`.
 - 003: 25 WebP 512×512 (1.09 MB) precacheadas, mapa SKU→archivo y tarjeta visual; sin bebidas.
 - 013 validada por el dueño: historial local por rango, búsqueda por folio y CSV con anuladas.
@@ -10,7 +10,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - 008: administración de precios, claves de API y RLS desplegadas; `ADMIN_KEY` y `DEVICE_KEY` ya configuradas en Render.
 - Catálogo real con 25 productos activos: 11 con precio confirmado y 14 temporales a $100; 17 inactivos.
 - Desplegado: API `https://polleria-api-homu.onrender.com` y PWA `https://polleria-q84.pages.dev`; CORS exige orígenes exactos.
-- Tests: backend 59 passed + 4 skipped; frontend 303 passed en 48 archivos; `ruff`, `lint`, `typecheck`, `build`, `seed:check` e `images:check` verdes.
+- Tests: backend 59 passed + 4 skipped; frontend 307 passed en 48 archivos; `ruff`, `lint`, `typecheck`, `build`, `seed:check` e `images:check` verdes.
 - Supabase con `0001`…`0004`; RLS activo y `anon`/`authenticated` sin permisos.
 
 ## Decisiones
@@ -30,23 +30,19 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - **008:** engrane con clave, edición de precios, clave del local, 401 reintentable y RLS.
 - **011:** respaldo con tickets, outbox, cortes y precios; restauración que no borra.
 
-## Spec 012 — Anulaciones (cerrada)
-- Ticket completo del día, motivo y PIN de 4-6 dígitos (PBKDF2 con sal y bloqueo).
-- El outbox de la venta se elimina; `POST /sales/{uuid}/void` idempotente con clave del local; 404 = no-op.
-- Reportes local y remoto excluyen anuladas; el corte las muestra aparte y avisa si cambió.
-
-## Spec 003 — Catálogo visual (cerrada)
-- 25 imágenes WebP 512×512 integradas y precacheadas; el catálogo no incluye bebidas.
-- Tarjeta con imagen de fondo, degradado, precio/chips y respaldo; rejilla 2/3/4 columnas.
-- `images:check` cubre peso y cobertura; validada por el dueño en la tablet.
-
 ## Spec 009 — Impresión (cerrada)
 - Ticket ESC/POS de 58 mm desde Chrome Android por BLE/WebUSB; sin backend ni agente.
 - Cola Dexie v5 `printJobs` con `pending/printing/printed/failed/uncertain`; incierto no auto.
 - `/printer-test` y `docs/impresoras-009.md`; T-009-16 (impresora física) es verificación de campo.
 
+## Spec 014 — Responsive (activa)
+- Precios del día en tarjetas móviles y tabla desktop; sin scroll horizontal a 390/1024.
+- Máximo $300.00 en los tres campos, validado en UI y repositorio; error, sin autocorrección.
+- Logo de cabecera desde `assets/brand/mascot-logo.webp`; falta validación visual del dueño.
+
 ## Próximos pasos
-1. Comprar/probar una impresora BLE o USB real en Chrome Android (T-009-16).
-2. Verificación de campo: respaldo/restauración y anulación en la tablet.
-3. Publicar precios reales cuando el dueño los defina.
-4. 010 multidispositivo solo si se abre una segunda caja.
+1. Validar 014 en celular y cerrar el spec.
+2. Comprar/probar una impresora BLE o USB real en Chrome Android (T-009-16).
+3. Verificación de campo: respaldo/restauración y anulación en la tablet.
+4. Publicar precios reales cuando el dueño los defina.
+5. 010 multidispositivo solo si se abre una segunda caja.

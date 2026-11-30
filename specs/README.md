@@ -18,9 +18,10 @@ sus dudas estén resueltas; aquí solo se fija el orden y el porqué.
 | 011 | `011-respaldo` | Respaldo y restauración de los datos locales | 002, 004, 006 | cerrada por ratificación del dueño (2026-11-23); verificación de campo pendiente |
 | 012 | `012-anulaciones` | Anulación y devolución de tickets con auditoría | 002, 004 | cerrada por ratificación del dueño (2026-11-23) |
 | 013 | `013-historial-ventas` | Historial de ventas y exportación CSV | 006 | cerrada por ratificación del dueño (2026-11-23) |
+| 014 | `014-responsive-movil` | Precios del día en celular, máximo $300 y logo de la mascota | 005, 006 | activa (2026-11-30) |
 
-Orden de trabajo: **003 imágenes y 009 impresión cerradas (2026-11-26)**; 010 multidispositivo
-queda condicional y es el único spec pendiente.
+Orden de trabajo: **003 imágenes y 009 impresión cerradas (2026-11-26)**; **014 responsive en
+curso**; 010 multidispositivo queda condicional.
 
 ## 002 — Venta offline
 
@@ -203,6 +204,18 @@ anular días anteriores y editar o borrar tickets.
 
 **Decisiones**: fuente local; rango con el día actual por defecto; CSV con una fila por línea,
 comillas, comas y BOM UTF-8; lista de hasta 500 tickets y exportación del rango completo.
+
+## 014 — Responsive de precios y logo
+
+**Estado**: activa (2026-11-30); revisión visual móvil y cierre pendientes.
+
+**Objetivo**: que Precios del día se pueda editar en celular sin scroll horizontal, limitar
+cada precio a $300.00 y usar la mascota como logo de la cabecera.
+
+**Fuera de alcance**: backend/API, admin de catálogo, otras pestañas y etiquetas 4×6.
+
+**Decisiones**: tarjetas en móvil y tabla en desktop con un solo conjunto de inputs; `300.00`
+válido y `300.01` inválido; el logo es la mascota recortada del set visual, decorativa.
 
 ## Reglas para abrir la siguiente spec
 

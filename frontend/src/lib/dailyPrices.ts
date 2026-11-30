@@ -7,6 +7,15 @@ import type {
 } from "@/types/dailyPrice";
 
 export const APP_TIME_ZONE = "America/Mexico_City";
+/** Ningún producto del catálogo supera los $300.00; evita dedazos en la hoja diaria. */
+export const MAX_DAILY_PRICE_CENTS = 30_000;
+
+export class DailyPriceLimitError extends Error {
+  constructor() {
+    super("El precio máximo es $300.00.");
+    this.name = "DailyPriceLimitError";
+  }
+}
 
 function productPrice(product: Product, tier: ProductPrice["tier"]): Cents | null {
   return product.prices.find((price) => price.tier === tier)?.priceCents ?? null;
@@ -95,6 +104,15 @@ export function parseOptionalPrice(raw: string): Cents | null {
     throw new Error("El precio debe ser mayor que cero");
   }
   return assertCents(cents);
+}
+
+/** Precio de la hoja diaria: mismo formato que el catálogo, con tope de $300.00. */
+export function parseDailyPrice(raw: string): Cents | null {
+  const cents = parseOptionalPrice(raw);
+  if (cents !== null && cents > MAX_DAILY_PRICE_CENTS) {
+    throw new DailyPriceLimitError();
+  }
+  return cents;
 }
 
 /** Precio manual unitario: positivo, máximo dos decimales y en centavos enteros. */

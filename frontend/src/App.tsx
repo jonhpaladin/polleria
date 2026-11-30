@@ -75,11 +75,11 @@ export default function App() {
     : undefined;
 
   return (
-    <div className="min-h-dvh bg-cream-50">
+    <div className="min-h-dvh overflow-x-hidden bg-cream-50">
       <UpdateBanner visible={needRefresh} onUpdate={update} onDismiss={dismiss} />
       <header className="sticky top-0 z-20 border-b border-stone-200 bg-white/95 backdrop-blur">
         <div className="h-1.5 bg-brand-600" aria-hidden="true" />
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2.5">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <div className="flex min-w-0 items-center gap-3">
             <span className="grid size-12 shrink-0 place-items-center rounded-full bg-accent-300">
               <BrandMark className="size-10" />
@@ -93,7 +93,7 @@ export default function App() {
               </h1>
             </div>
           </div>
-          <div className="flex flex-wrap items-center justify-end gap-2">
+          <div className="flex w-full flex-wrap items-center justify-start gap-2 sm:w-auto sm:justify-end">
             <PrinterBadge printer={printer} />
             <SyncBadge
               pending={sync.pending}
