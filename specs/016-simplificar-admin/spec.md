@@ -1,7 +1,7 @@
 # Spec 016 — Impresora solo RawBT y administración sin clave
 
-- Estado: activa (2026-12-15)
-- Spec activa: sí
+- Estado: cerrada por ratificación del dueño (2026-12-15)
+- Spec activa: no
 - Depende de: 008, 015 y `docs/constitution.md` v1.0
 - Fecha: 2026-12-15
 
@@ -36,6 +36,14 @@ UI y de la API.
   permite editar sin pedir clave de administración.
 - **RF-016-06**: LA API `/admin/*` ya no exige `X-Admin-Key`; `DEVICE_KEY` sigue protegiendo
   `/sync` y `/reports/*`.
+- **RF-016-07**: EL TICKET RawBT selecciona explícitamente cp858 (`ESC t 19`) para conservar
+  acentos y ñ; no debe salir `POLLER?A`.
+- **RF-016-08**: CUANDO se imprime por RawBT, EL SISTEMA cierra los trabajos pendientes de ese
+  ticket para que el contador de impresión no quede en 1.
+- **RF-016-09**: EN la venta e historial, el botón principal es `Imprimir/Reimprimir (RawBT)`;
+  “Guardar para impresora USB” queda como opción secundaria.
+- **RF-016-10**: EL DIÁLOGO de impresora permite limpiar los tickets pendientes viejos sin
+  borrar ventas ni tickets impresos.
 
 ## Nota de seguridad
 

@@ -2,14 +2,14 @@
 Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo que ya no te aporte
 
 ## Estado actual (2026-12-15)
-- Specs 001…013 cerradas; 014, 015 y 016 activas; 010 condicional.
-- 009 cerrada por ratificación: impresión 58 mm por BLE/WebUSB y fallback `window.print()`.
+- Specs 001…013 cerradas; 014 activa; 015 y 016 cerradas (2026-12-15); 010 condicional.
+- 009 cerrada: impresión 58 mm con fallback `window.print()`; en campo se usa RawBT/SPP.
 - 003: 25 WebP 512×512 (1.09 MB) precacheadas, mapa SKU→archivo y tarjeta visual; sin bebidas.
 - 013 validada por el dueño: historial local por rango, búsqueda por folio y CSV con anuladas.
-- 008: administración de precios, claves de API y RLS desplegadas; `ADMIN_KEY` y `DEVICE_KEY` ya configuradas en Render.
+- 008: administración de precios, clave del local y RLS desplegadas; `DEVICE_KEY` en Render; `ADMIN_KEY` eliminada por 016.
 - Catálogo real con 25 productos activos: 11 con precio confirmado y 14 temporales a $100; 17 inactivos.
 - Desplegado: API `https://polleria-api-homu.onrender.com` y PWA `https://polleria-q84.pages.dev`; CORS exige orígenes exactos.
-- Tests: backend 58 passed + 4 skipped; frontend 315 passed en 51 archivos; `ruff`, `lint`, `typecheck`, `build`, `seed:check` e `images:check` verdes.
+- Tests: backend 58 passed + 4 skipped; frontend 319 passed en 51 archivos; `ruff`, `lint`, `typecheck`, `build`, `seed:check` e `images:check` verdes.
 - Supabase con `0001`…`0004`; RLS activo y `anon`/`authenticated` sin permisos.
 
 ## Decisiones
@@ -30,18 +30,17 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - **011:** respaldo con tickets, outbox, cortes y precios; restauración que no borra.
 
 ## Spec 009 — Impresión (cerrada)
-- Ticket ESC/POS de 58 mm desde Chrome Android por BLE/WebUSB; sin backend ni agente.
+- Ticket ESC/POS de 58 mm desde Android; la vía operativa actual es RawBT (SPP), sin backend.
 - Cola Dexie v5 `printJobs` con `pending/printing/printed/failed/uncertain`; incierto no auto.
 - `/printer-test` y `docs/impresoras-009.md`; prueba física cubierta por 015.
 
-## Spec 014/015/016 — Responsive, impresora y admin (activas)
+## Spec 014 (activa) y cierres 015/016
 - 014: precios móviles, tope $300 y logo; falta validación visual del dueño.
-- 015: BLE/USB genéricos y RawBT (`rawbt:base64`) para la Ele-Gate IM.14; T-015-06 falta probar.
-- 016: RawBT principal, BLE oculto, “RawBT listo” y `/admin/*` sin clave; falta confirmar en celular.
+- 015/016 cerradas: la IM.14 imprime por RawBT (SPP); BLE oculto, “Impresora lista (RawBT)”,
+  acentos cp858, contador limpio, “Limpiar pendientes” y `/admin/*` sin clave; riesgo en
+  `docs/seguridad.md`.
 
 ## Próximos pasos
-1. Confirmar 016 en celular: RawBT listo y engrane sin clave.
-2. Probar la IM.14 con RawBT o USB/OTG y cerrar 015.
-3. Validar 014 en celular y cerrar el spec.
-4. Verificación de campo: respaldo/restauración y anulación en la tablet.
-5. Publicar precios reales cuando el dueño los defina; 010 solo con segunda caja.
+1. Validar 014 en celular y cerrar el spec.
+2. Verificación de campo: respaldo/restauración y anulación en la tablet.
+3. Publicar precios reales cuando el dueño los defina; 010 solo con segunda caja.

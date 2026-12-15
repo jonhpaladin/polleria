@@ -1,7 +1,7 @@
 # Spec 015 — Hotfix de conexión de impresora (IM.14)
 
-- Estado: activa (2026-12-15)
-- Spec activa: sí
+- Estado: cerrada por ratificación del dueño (2026-12-15)
+- Spec activa: no
 - Depende de: 009 (impresión) y `docs/constitution.md` v1.0
 - Fecha: 2026-12-15
 
