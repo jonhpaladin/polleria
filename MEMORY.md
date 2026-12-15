@@ -1,16 +1,15 @@
 # MEMORY.md — Memoria de Arquitectura y Estado del POS
 Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo que ya no te aporte
 
-## Estado actual (2026-11-30)
-- Specs 001…009, 011, 012 y 013 cerradas; 014 activa; 010 condicional.
+## Estado actual (2026-12-15)
+- Specs 001…013 cerradas; 014 y 015 activas; 010 condicional.
 - 009 cerrada por ratificación: impresión 58 mm por BLE/WebUSB y fallback `window.print()`.
 - 003: 25 WebP 512×512 (1.09 MB) precacheadas, mapa SKU→archivo y tarjeta visual; sin bebidas.
 - 013 validada por el dueño: historial local por rango, búsqueda por folio y CSV con anuladas.
-- 012 validada por el dueño: anulación de ticket completo con PIN, sincronización y reportes filtrados.
 - 008: administración de precios, claves de API y RLS desplegadas; `ADMIN_KEY` y `DEVICE_KEY` ya configuradas en Render.
 - Catálogo real con 25 productos activos: 11 con precio confirmado y 14 temporales a $100; 17 inactivos.
 - Desplegado: API `https://polleria-api-homu.onrender.com` y PWA `https://polleria-q84.pages.dev`; CORS exige orígenes exactos.
-- Tests: backend 59 passed + 4 skipped; frontend 307 passed en 48 archivos; `ruff`, `lint`, `typecheck`, `build`, `seed:check` e `images:check` verdes.
+- Tests: backend 59 passed + 4 skipped; frontend 312 passed en 50 archivos; `ruff`, `lint`, `typecheck`, `build`, `seed:check` e `images:check` verdes.
 - Supabase con `0001`…`0004`; RLS activo y `anon`/`authenticated` sin permisos.
 
 ## Decisiones
@@ -33,16 +32,15 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 ## Spec 009 — Impresión (cerrada)
 - Ticket ESC/POS de 58 mm desde Chrome Android por BLE/WebUSB; sin backend ni agente.
 - Cola Dexie v5 `printJobs` con `pending/printing/printed/failed/uncertain`; incierto no auto.
-- `/printer-test` y `docs/impresoras-009.md`; T-009-16 (impresora física) es verificación de campo.
+- `/printer-test` y `docs/impresoras-009.md`; prueba física cubierta por 015.
 
-## Spec 014 — Responsive (activa)
-- Precios del día en tarjetas móviles y tabla desktop; sin scroll horizontal a 390/1024.
-- Máximo $300.00 en los tres campos, validado en UI y repositorio; error, sin autocorrección.
-- Logo de cabecera desde `assets/brand/mascot-logo.webp`; falta validación visual del dueño.
+## Spec 014/015 — Responsive y hotfix (activas)
+- 014: precios móviles, tope $300 y logo; falta validación visual del dueño.
+- 015: BLE/USB genéricos para Ele-Gate IM.14; T-015-05 falta probar con la impresora física.
 
 ## Próximos pasos
-1. Validar 014 en celular y cerrar el spec.
-2. Comprar/probar una impresora BLE o USB real en Chrome Android (T-009-16).
+1. Probar la IM.14 con `/printer-test` (BLE o USB/OTG) y cerrar 015.
+2. Validar 014 en celular y cerrar el spec.
 3. Verificación de campo: respaldo/restauración y anulación en la tablet.
 4. Publicar precios reales cuando el dueño los defina.
 5. 010 multidispositivo solo si se abre una segunda caja.

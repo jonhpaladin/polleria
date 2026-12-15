@@ -97,6 +97,10 @@ export function PrinterDialog({
           <p className="mt-1 text-xs text-stone-500">
             Pendientes: {state.pending} · Con error: {state.failed + state.uncertain}
           </p>
+          <p className="mt-2 text-xs text-stone-500">
+            Web Bluetooth solo ve BLE. Si tu impresora solo aparece en Ajustes de Bluetooth, es
+            SPP: desvincúlala, apágala y vuelve a intentar; o usa USB con OTG.
+          </p>
         </div>
 
         <div className="mt-3 grid gap-2 sm:grid-cols-2">

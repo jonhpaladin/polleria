@@ -19,9 +19,10 @@ sus dudas estén resueltas; aquí solo se fija el orden y el porqué.
 | 012 | `012-anulaciones` | Anulación y devolución de tickets con auditoría | 002, 004 | cerrada por ratificación del dueño (2026-11-23) |
 | 013 | `013-historial-ventas` | Historial de ventas y exportación CSV | 006 | cerrada por ratificación del dueño (2026-11-23) |
 | 014 | `014-responsive-movil` | Precios del día en celular, máximo $300 y logo de la mascota | 005, 006 | activa (2026-11-30) |
+| 015 | `015-hotfix-impresora` | Descubrimiento BLE/USB genérico para la Ele-Gate IM.14 | 009 | activa (2026-12-15) |
 
-Orden de trabajo: **003 imágenes y 009 impresión cerradas (2026-11-26)**; **014 responsive en
-curso**; 010 multidispositivo queda condicional.
+Orden de trabajo: **003 imágenes y 009 impresión cerradas (2026-11-26)**; **014 responsive y
+015 hotfix de impresora en curso**; 010 multidispositivo queda condicional.
 
 ## 002 — Venta offline
 
@@ -216,6 +217,18 @@ cada precio a $300.00 y usar la mascota como logo de la cabecera.
 
 **Decisiones**: tarjetas en móvil y tabla en desktop con un solo conjunto de inputs; `300.00`
 válido y `300.01` inválido; el logo es la mascota recortada del set visual, decorativa.
+
+## 015 — Hotfix de impresora IM.14
+
+**Estado**: activa (2026-12-15); falta probar con la impresora física.
+
+**Objetivo**: detectar la Ele-Gate IM.14 y otras térmicas 58 mm sin filtros fijos: Web Bluetooth
+genérico (`acceptAllDevices` + característica escribible) y WebUSB genérico (clase 7/0xff).
+
+**Fuera de alcance**: Bluetooth clásico SPP desde la PWA, iOS, app nativa y RawBT.
+
+**Decisiones**: fragmentos BLE de 20 bytes y USB de 64; si no hay característica BLE, explicar
+que puede ser SPP; el diagnóstico y el diálogo muestran la alternativa USB/OTG.
 
 ## Reglas para abrir la siguiente spec
 

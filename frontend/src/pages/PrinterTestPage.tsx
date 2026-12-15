@@ -15,6 +15,7 @@ export function PrinterTestPage() {
   const printer = usePrinter();
   const [log, setLog] = useState<string[]>([]);
   const previousStatus = useRef(printer.state.status);
+  const previousMessage = useRef(printer.state.message);
 
   function add(message: string) {
     setLog((current) => [`${stamp()} ${message}`, ...current].slice(0, 80));
@@ -25,7 +26,11 @@ export function PrinterTestPage() {
       add(`Estado: ${printer.state.status}`);
       previousStatus.current = printer.state.status;
     }
-  }, [printer.state.status]);
+    if (printer.state.message && previousMessage.current !== printer.state.message) {
+      add(`Mensaje: ${printer.state.message}`);
+      previousMessage.current = printer.state.message;
+    }
+  }, [printer.state.status, printer.state.message]);
 
   function logBytes(): void {
     try {
@@ -46,6 +51,12 @@ export function PrinterTestPage() {
           <h1 className="mt-3 text-2xl font-black text-stone-900">Diagnóstico de impresora</h1>
           <p className="text-sm text-stone-600">
             Página de prueba para Android: BLE, USB, acentos, QR y código de barras.
+          </p>
+          <p className="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
+            Web Bluetooth solo muestra impresoras BLE. Si tu impresora aparece en Ajustes de
+            Bluetooth pero no en el selector, es Bluetooth clásico (SPP): desvincúlala de Ajustes,
+            apágala y vuelve a encenderla. Si sigue sin aparecer, usa el cable USB con OTG o la app
+            del fabricante.
           </p>
         </header>
 

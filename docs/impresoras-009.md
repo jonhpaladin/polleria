@@ -305,6 +305,20 @@ La PWA incluye una página de diagnóstico en `/printer-test` (o `/?printer-test
 La validación con hardware real no se ejecuta en CI: los tests usan adaptadores falsos y la
 prueba física queda documentada en `specs/009-impresion/tasks.md`.
 
+### IM.14 / impresoras que no aparecen en el selector
+
+La **Ele-Gate IM.14** (58 mm, USB y Bluetooth 5.0) puede usar un nombre/servicio BLE que no
+estaba en los filtros fijos de la librería original. Desde el hotfix 015 la app usa
+descubrimiento BLE genérico (`acceptAllDevices` + servicios comunes) y WebUSB genérico
+(clase 7/0xff).
+
+1. En Android, **olvida/desvincula** `IM.14` de Ajustes → Bluetooth.
+2. Apaga y enciende la impresora.
+3. Abre `/printer-test` y pulsa **Conectar BLE**; elige `IM.14` en el selector.
+4. Si no aparece, prueba **Conectar USB** con cable OTG.
+5. Si solo aparece en Ajustes de Bluetooth y nunca en el selector, es **Bluetooth clásico
+   (SPP)**: Web Bluetooth no puede verla. Usa la app del fabricante o el cable USB/OTG.
+
 ## Fuentes principales
 
 - Xprinter México: https://xprintermexico.com/product-page/xp58iih ·
