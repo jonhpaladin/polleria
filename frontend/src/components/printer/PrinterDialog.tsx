@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { buildDiagnosticTicket } from "@/printer/encoder";
+import { RAWBT_STORE_URL } from "@/printer/rawbt";
 import type { UsePrinterResult } from "@/hooks/usePrinter";
 import type { PrinterCodepage, PrintJob } from "@/types/print";
 
@@ -99,7 +100,7 @@ export function PrinterDialog({
           </p>
           <p className="mt-2 text-xs text-stone-500">
             Web Bluetooth solo ve BLE. Si tu impresora solo aparece en Ajustes de Bluetooth, es
-            SPP: desvincúlala, apágala y vuelve a intentar; o usa USB con OTG.
+            SPP: usa USB/OTG o RawBT para Bluetooth clásico.
           </p>
         </div>
 
@@ -111,7 +112,7 @@ export function PrinterDialog({
               disabled={state.status === "connecting"}
               className="min-h-12 rounded-xl bg-brand-600 px-4 font-bold text-white disabled:opacity-60"
             >
-              Conectar Bluetooth
+              Conectar Bluetooth (BLE)
             </button>
           ) : null}
           {state.supportedUsb ? (
@@ -154,6 +155,13 @@ export function PrinterDialog({
             className="min-h-12 rounded-xl border border-stone-300 px-4 text-sm font-bold text-stone-800"
           >
             Imprimir prueba
+          </button>
+          <button
+            type="button"
+            onClick={() => void printer.printTestWithRawBt()}
+            className="min-h-12 rounded-xl border border-stone-300 px-4 text-sm font-bold text-stone-800"
+          >
+            Probar RawBT (SPP)
           </button>
           <button
             type="button"
@@ -248,6 +256,15 @@ export function PrinterDialog({
             </ul>
           )}
         </div>
+
+        <a
+          href={RAWBT_STORE_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-3 inline-flex min-h-10 items-center text-sm font-bold text-brand-700 underline"
+        >
+          Instalar RawBT desde Play Store
+        </a>
 
         <a
           href="/printer-test"

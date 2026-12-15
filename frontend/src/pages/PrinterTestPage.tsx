@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { usePrinter } from "@/hooks/usePrinter";
 import { buildDiagnosticBytes, buildDiagnosticTicket } from "@/printer/encoder";
+import { RAWBT_STORE_URL } from "@/printer/rawbt";
 
 function stamp(): string {
   return new Intl.DateTimeFormat("es-MX", {
@@ -54,10 +55,17 @@ export function PrinterTestPage() {
           </p>
           <p className="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
             Web Bluetooth solo muestra impresoras BLE. Si tu impresora aparece en Ajustes de
-            Bluetooth pero no en el selector, es Bluetooth clásico (SPP): desvincúlala de Ajustes,
-            apágala y vuelve a encenderla. Si sigue sin aparecer, usa el cable USB con OTG o la app
-            del fabricante.
+            Bluetooth pero no en el selector, es Bluetooth clásico (SPP): usa USB con OTG o
+            instala RawBT, configura la impresora y prueba “Probar RawBT (SPP)”.
           </p>
+          <a
+            href={RAWBT_STORE_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-2 inline-flex text-sm font-bold text-brand-700 underline"
+          >
+            Instalar RawBT desde Play Store
+          </a>
         </header>
 
         <section className="rounded-2xl border border-stone-200 bg-white p-4">
@@ -119,6 +127,16 @@ export function PrinterTestPage() {
             className="min-h-12 rounded-xl border border-stone-300 px-4 font-bold text-stone-800"
           >
             Imprimir prueba
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              add("Abriendo RawBT…");
+              void printer.printTestWithRawBt().then(() => add("RawBT abierto."));
+            }}
+            className="min-h-12 rounded-xl border border-stone-300 px-4 font-bold text-stone-800"
+          >
+            Probar RawBT (SPP)
           </button>
           <button
             type="button"

@@ -29,8 +29,14 @@
   Cubrir BLE/USB, fragmentos, cancelación y gate completo.
   Hecho cuando `lint`, `typecheck`, `test`, `build`, `seed:check` e `images:check` pasan.
 
-- [ ] **T-015-05 · Probar con la IM.14 física**
+- [x] **T-015-05 · RawBT para Bluetooth clásico**
+  Generar `rawbt:base64,<ESC/POS>` y ofrecer el botón en venta, historial, diálogo y
+  `/printer-test`, con enlace de instalación.
+  Hecho cuando el ticket de prueba y los botones compilan y los tests de base64 pasan.
+  RF: RF-015-07, 08
+
+- [ ] **T-015-06 · Probar con la IM.14 física**
   Desvincular de Ajustes, reiniciar la impresora, abrir `/printer-test`, conectar por BLE o
-  USB/OTG e imprimir el ticket de prueba.
+  USB/OTG e imprimir el ticket de prueba. Si es SPP, configurar RawBT y probar el botón.
   Hecho cuando el dueño confirma que imprime o confirma que el modelo es SPP.
-  RF: RF-015-01…06
+  RF: RF-015-01…08

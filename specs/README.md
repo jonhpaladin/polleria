@@ -228,7 +228,8 @@ genérico (`acceptAllDevices` + característica escribible) y WebUSB genérico (
 **Fuera de alcance**: Bluetooth clásico SPP desde la PWA, iOS, app nativa y RawBT.
 
 **Decisiones**: fragmentos BLE de 20 bytes y USB de 64; si no hay característica BLE, explicar
-que puede ser SPP; el diagnóstico y el diálogo muestran la alternativa USB/OTG.
+que puede ser SPP; la IM.14 no declara BLE, así que se ofrece USB/OTG y RawBT (`rawbt:base64`)
+como caminos reales.
 
 ## Reglas para abrir la siguiente spec
 

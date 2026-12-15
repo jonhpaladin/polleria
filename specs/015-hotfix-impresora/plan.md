@@ -30,11 +30,18 @@
 - Se abre el dispositivo, se reclama la primera interfaz con endpoint OUT y se envía en bloques
   de 64 bytes.
 
+## RawBT para SPP
+
+- `window.location.href = "rawbt:base64,<ESC/POS>"` desde un gesto del usuario.
+- Requiere RawBT instalado y la impresora configurada en RawBT; no es una API web.
+- Se muestra en venta, historial, diálogo y `/printer-test`.
+- Es la única forma de usar el Bluetooth clásico de la IM.14 sin una app propia.
+
 ## Prueba manual
 
 1. En Android, **olvidar/desvincular** `IM.14` de Ajustes de Bluetooth.
 2. Apagar y encender la impresora.
 3. Abrir `/printer-test` y pulsar “Conectar BLE”; elegir `IM.14`.
 4. Si no aparece, probar “Conectar USB” con cable OTG.
-5. Si tampoco aparece y la impresora solo figura en Ajustes, es SPP: usar la app del fabricante
-   o USB; Web Bluetooth no puede.
+5. Si tampoco aparece y la impresora solo figura en Ajustes, es SPP: instala RawBT,
+   configura `IM.14` y usa “Bluetooth clásico (RawBT)” o el `rawbt:base64` del diagnóstico.

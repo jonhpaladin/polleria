@@ -18,12 +18,13 @@ interface CartProps {
   lastTicket?: LocalTicket | null;
   onPrintTicket?: (ticket: LocalTicket) => Promise<void>;
   onSystemPrintTicket?: (ticket: LocalTicket) => Promise<void>;
+  onRawBtPrintTicket?: (ticket: LocalTicket) => Promise<void>;
   onAction: (action: CartAction) => void;
   onCheckout: () => void;
   onBackToSale?: () => void;
 }
 
-export function Cart({ cart, dailyPrices, canCheckout, saving, error, success, lastTicket, onPrintTicket, onSystemPrintTicket, onAction, onCheckout, onBackToSale }: CartProps) {
+export function Cart({ cart, dailyPrices, canCheckout, saving, error, success, lastTicket, onPrintTicket, onSystemPrintTicket, onRawBtPrintTicket, onAction, onCheckout, onBackToSale }: CartProps) {
   const dailyPriceByProduct = new Map(dailyPrices.map((price) => [price.productId, price]));
   const total = cartTotalCents(cart);
   const errorRef = useRef<HTMLParagraphElement | null>(null);
@@ -112,6 +113,7 @@ export function Cart({ cart, dailyPrices, canCheckout, saving, error, success, l
                 reason="sale"
                 onPrint={(ticket) => onPrintTicket(ticket)}
                 onSystemPrint={onSystemPrintTicket}
+                onRawBtPrint={onRawBtPrintTicket}
                 className="mt-3"
               />
             ) : null}

@@ -9,7 +9,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - 008: administración de precios, claves de API y RLS desplegadas; `ADMIN_KEY` y `DEVICE_KEY` ya configuradas en Render.
 - Catálogo real con 25 productos activos: 11 con precio confirmado y 14 temporales a $100; 17 inactivos.
 - Desplegado: API `https://polleria-api-homu.onrender.com` y PWA `https://polleria-q84.pages.dev`; CORS exige orígenes exactos.
-- Tests: backend 59 passed + 4 skipped; frontend 312 passed en 50 archivos; `ruff`, `lint`, `typecheck`, `build`, `seed:check` e `images:check` verdes.
+- Tests: backend 59 passed + 4 skipped; frontend 315 passed en 51 archivos; `ruff`, `lint`, `typecheck`, `build`, `seed:check` e `images:check` verdes.
 - Supabase con `0001`…`0004`; RLS activo y `anon`/`authenticated` sin permisos.
 
 ## Decisiones
@@ -36,10 +36,10 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 
 ## Spec 014/015 — Responsive y hotfix (activas)
 - 014: precios móviles, tope $300 y logo; falta validación visual del dueño.
-- 015: BLE/USB genéricos para Ele-Gate IM.14; T-015-05 falta probar con la impresora física.
+- 015: BLE/USB genéricos y RawBT (`rawbt:base64`) para la Ele-Gate IM.14; T-015-06 falta probar con la impresora.
 
 ## Próximos pasos
-1. Probar la IM.14 con `/printer-test` (BLE o USB/OTG) y cerrar 015.
+1. Probar la IM.14 con USB/OTG o RawBT en `/printer-test` y cerrar 015.
 2. Validar 014 en celular y cerrar el spec.
 3. Verificación de campo: respaldo/restauración y anulación en la tablet.
 4. Publicar precios reales cuando el dueño los defina.

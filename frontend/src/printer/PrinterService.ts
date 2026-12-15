@@ -5,6 +5,7 @@ import { BlePrinterAdapter } from "@/printer/adapters/ble";
 import { UsbPrinterAdapter } from "@/printer/adapters/usb";
 import { openSystemPrint } from "@/printer/browserPrint";
 import { buildDiagnosticTicket, buildTicket } from "@/printer/encoder";
+import { openRawBt, openRawBtDiagnostic } from "@/printer/rawbt";
 import {
   claimNextPrintJob,
   discardPrintJob,
@@ -310,6 +311,17 @@ export class PrinterService {
   async printTicketWithSystem(ticket: LocalTicket): Promise<void> {
     this.browserPrint(toPrintTicket(ticket));
     this.patch({ message: "Vista de impresión del sistema abierta." });
+  }
+
+  /** RawBT imprime Bluetooth clásico (SPP) en Android; requiere la app instalada. */
+  async printTicketWithRawBt(ticket: LocalTicket): Promise<void> {
+    openRawBt(toPrintTicket(ticket), this.state.codepage);
+    this.patch({ message: "Abriendo RawBT para imprimir por Bluetooth clásico." });
+  }
+
+  async printTestWithRawBt(): Promise<void> {
+    openRawBtDiagnostic(this.state.codepage);
+    this.patch({ message: "Abriendo RawBT con el ticket de prueba." });
   }
 
   private async enqueueAndMaybePrint(

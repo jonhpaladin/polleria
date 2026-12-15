@@ -12,6 +12,7 @@ interface HistoryTabProps {
   db?: PolleriaDb;
   onReprint?: (ticket: LocalTicket) => Promise<void>;
   onPrintWithSystem?: (ticket: LocalTicket) => Promise<void>;
+  onRawBtPrint?: (ticket: LocalTicket) => Promise<void>;
 }
 
 const PRICE_SOURCE_LABEL: Record<CartLine["priceSource"], string> = {
@@ -45,10 +46,12 @@ function TicketDetail({
   ticket,
   onReprint,
   onPrintWithSystem,
+  onRawBtPrint,
 }: {
   ticket: LocalTicket;
   onReprint?: (ticket: LocalTicket) => Promise<void>;
   onPrintWithSystem?: (ticket: LocalTicket) => Promise<void>;
+  onRawBtPrint?: (ticket: LocalTicket) => Promise<void>;
 }) {
   return (
     <div className="space-y-2 border-t border-stone-100 px-4 py-3">
@@ -91,6 +94,7 @@ function TicketDetail({
           reason="reprint"
           onPrint={(item) => onReprint(item)}
           onSystemPrint={onPrintWithSystem}
+          onRawBtPrint={onRawBtPrint}
           className="pt-2"
         />
       ) : null}
@@ -99,7 +103,7 @@ function TicketDetail({
 }
 
 /** Historial local por rango, con búsqueda por folio y exportación CSV. */
-export function HistoryTab({ db, onReprint, onPrintWithSystem }: HistoryTabProps) {
+export function HistoryTab({ db, onReprint, onPrintWithSystem, onRawBtPrint }: HistoryTabProps) {
   const history = useHistory({ db });
   const today = businessDate(new Date());
   const [notice, setNotice] = useState<string | null>(null);
@@ -253,6 +257,7 @@ export function HistoryTab({ db, onReprint, onPrintWithSystem }: HistoryTabProps
                   ticket={ticket}
                   onReprint={onReprint}
                   onPrintWithSystem={onPrintWithSystem}
+                  onRawBtPrint={onRawBtPrint}
                 />
               </details>
             </li>

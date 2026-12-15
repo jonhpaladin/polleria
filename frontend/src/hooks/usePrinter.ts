@@ -13,6 +13,8 @@ export interface UsePrinterResult {
   printTest: () => Promise<void>;
   printWithSystem: (ticket: PrintTicket) => Promise<void>;
   printTicketWithSystem: (ticket: LocalTicket) => Promise<void>;
+  printTicketWithRawBt: (ticket: LocalTicket) => Promise<void>;
+  printTestWithRawBt: () => Promise<void>;
   retryFailed: (id: number) => Promise<void>;
   retryUncertain: (id: number) => Promise<void>;
   discard: (id: number) => Promise<void>;
@@ -46,6 +48,11 @@ export function usePrinter(service: PrinterService = getPrinterService()): UsePr
     (ticket: LocalTicket) => service.printTicketWithSystem(ticket),
     [service],
   );
+  const printTicketWithRawBt = useCallback(
+    (ticket: LocalTicket) => service.printTicketWithRawBt(ticket),
+    [service],
+  );
+  const printTestWithRawBt = useCallback(() => service.printTestWithRawBt(), [service]);
   const retryFailed = useCallback((id: number) => service.retryFailed(id), [service]);
   const retryUncertain = useCallback((id: number) => service.retryUncertain(id), [service]);
   const discard = useCallback((id: number) => service.discard(id), [service]);
@@ -64,6 +71,8 @@ export function usePrinter(service: PrinterService = getPrinterService()): UsePr
     printTest,
     printWithSystem,
     printTicketWithSystem,
+    printTicketWithRawBt,
+    printTestWithRawBt,
     retryFailed,
     retryUncertain,
     discard,

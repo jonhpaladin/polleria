@@ -317,7 +317,12 @@ descubrimiento BLE genérico (`acceptAllDevices` + servicios comunes) y WebUSB g
 3. Abre `/printer-test` y pulsa **Conectar BLE**; elige `IM.14` en el selector.
 4. Si no aparece, prueba **Conectar USB** con cable OTG.
 5. Si solo aparece en Ajustes de Bluetooth y nunca en el selector, es **Bluetooth clásico
-   (SPP)**: Web Bluetooth no puede verla. Usa la app del fabricante o el cable USB/OTG.
+   (SPP)**: Web Bluetooth no puede verla. Instala **RawBT** desde Play Store, agrega `IM.14`
+   como impresora Bluetooth y usa el botón **“Bluetooth clásico (RawBT)”** en la venta o
+   **“Probar RawBT (SPP)”** en `/printer-test`. También puedes usar USB con OTG.
+
+RawBT recibe `rawbt:base64,<ESC/POS>`; la versión gratuita puede añadir una marca de agua.
+No es una API web: es una app puente para el Bluetooth clásico que el navegador no puede abrir.
 
 ## Fuentes principales
 

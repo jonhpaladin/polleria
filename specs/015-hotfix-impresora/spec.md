@@ -37,6 +37,11 @@ decirlo con claridad y dejar el USB/OTG como alternativa.
 - **RF-015-05**: EL SISTEMA conserva la reconexión por id BLE o serial/vendor/product USB.
 - **RF-015-06**: `/printer-test` muestra una ayuda explícita si la impresora aparece en Ajustes
   de Bluetooth pero no en el selector, y registra el mensaje de error además del estado.
+- **RF-015-07**: CUANDO el cajero elige “Bluetooth clásico (RawBT)”, EL SISTEMA abre
+  `rawbt:base64,<bytes ESC/POS>` para que la app RawBT imprima en una impresora SPP ya
+  configurada. La app muestra que RawBT es un requisito externo y el enlace de instalación.
+- **RF-015-08**: EL SISTEMA deja claro que la IM.14 no es BLE y que Web Bluetooth no puede
+  conectarla; ofrece USB/OTG y RawBT como alternativas.
 
 ## Casos límite
 
@@ -50,8 +55,9 @@ decirlo con claridad y dejar el USB/OTG como alternativa.
 
 ## Fuera de alcance
 
-- Implementar Bluetooth clásico (SPP) desde la PWA: no existe API web en Android Chrome.
-- Impresión desde iOS, app Android nativa o RawBT.
+- Implementar Bluetooth clásico (SPP) directamente en la PWA: no existe API web en Android
+  Chrome. RawBT es una app externa que hace de puente.
+- Impresión desde iOS o una app Android propia.
 - Cambios de encoder, cola, backend o precios.
 
 ## Criterios de finalización

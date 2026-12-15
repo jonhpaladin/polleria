@@ -189,6 +189,7 @@ export default function App() {
             lastTicket={sale.lastTicket}
             onPrintTicket={(ticket) => printer.printTicket(ticket, "sale")}
             onSystemPrintTicket={(ticket) => printer.printTicketWithSystem(ticket)}
+            onRawBtPrintTicket={(ticket) => printer.printTicketWithRawBt(ticket)}
             onAction={sale.dispatch}
             onCheckout={() => void sale.checkout()}
             onBackToSale={() => setActiveTab("sale")}
@@ -214,6 +215,7 @@ export default function App() {
           <HistoryTab
             onReprint={(ticket) => printer.printTicket(ticket, "reprint")}
             onPrintWithSystem={(ticket) => printer.printTicketWithSystem(ticket)}
+            onRawBtPrint={(ticket) => printer.printTicketWithRawBt(ticket)}
           />
         ) : activeTab === "backup" ? (
           <BackupTab />

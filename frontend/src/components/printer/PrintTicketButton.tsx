@@ -8,6 +8,7 @@ interface PrintTicketButtonProps {
   reason: "sale" | "reprint";
   onPrint: (ticket: LocalTicket, reason: "sale" | "reprint") => Promise<void>;
   onSystemPrint?: (ticket: LocalTicket) => Promise<void>;
+  onRawBtPrint?: (ticket: LocalTicket) => Promise<void>;
   className?: string;
 }
 
@@ -18,6 +19,7 @@ export function PrintTicketButton({
   reason,
   onPrint,
   onSystemPrint,
+  onRawBtPrint,
   className = "",
 }: PrintTicketButtonProps) {
   const [busy, setBusy] = useState(false);
@@ -54,6 +56,20 @@ export function PrintTicketButton({
     }
   }
 
+  async function handleRawBtPrint() {
+    if (!onRawBtPrint) return;
+    setBusy(true);
+    setFeedback(null);
+    try {
+      await onRawBtPrint(ticket);
+      setFeedback("RawBT abierto. Confirma la impresión en la app.");
+    } catch {
+      setFeedback("No se pudo abrir RawBT.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <div className={className}>
       <div className="flex flex-wrap gap-2">
@@ -76,6 +92,16 @@ export function PrintTicketButton({
           </button>
         ) : null}
       </div>
+      {onRawBtPrint ? (
+        <button
+          type="button"
+          onClick={() => void handleRawBtPrint()}
+          disabled={busy}
+          className="mt-2 min-h-10 text-xs font-bold text-brand-700 underline disabled:opacity-60"
+        >
+          Bluetooth clásico (RawBT)
+        </button>
+      ) : null}
       {feedback ? (
         <p role="status" aria-live="polite" className="mt-1 text-xs text-stone-600">
           {feedback}
