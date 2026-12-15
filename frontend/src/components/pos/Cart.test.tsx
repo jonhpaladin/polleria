@@ -167,7 +167,7 @@ describe("Cart", () => {
     fireEvent.click(screen.getByRole("button", { name: "Imprimir ticket" }));
 
     await waitFor(() => expect(onPrintTicket).toHaveBeenCalledWith(soldTicket()));
-    expect(await screen.findByText("Ticket en cola de impresión; se enviará al conectar.")).toBeInTheDocument();
+    expect(await screen.findByText("Ticket guardado para una impresora USB.")).toBeInTheDocument();
   });
 
   it("deshabilita confirmar mientras guarda la venta", () => {

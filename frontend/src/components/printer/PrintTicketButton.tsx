@@ -12,7 +12,7 @@ interface PrintTicketButtonProps {
   className?: string;
 }
 
-/** Botón de impresión/Reimpresión; la cola decide si sale ahora o al conectar. */
+/** RawBT es la acción principal; la cola queda como opción USB secundaria. */
 export function PrintTicketButton({
   ticket,
   label,
@@ -33,7 +33,7 @@ export function PrintTicketButton({
       setFeedback(
         reason === "reprint"
           ? "Reimpresión en cola."
-          : "Ticket en cola de impresión; se enviará al conectar.",
+          : "Ticket guardado para una impresora USB.",
       );
     } catch {
       setFeedback("No se pudo encolar el ticket. Vuelve a intentar.");
@@ -70,17 +70,30 @@ export function PrintTicketButton({
     }
   }
 
+  const rawBtPrimary = Boolean(onRawBtPrint);
+
   return (
     <div className={className}>
       <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => void handlePrint()}
-          disabled={busy}
-          className="min-h-12 rounded-xl border border-stone-300 bg-white px-4 text-sm font-bold text-stone-800 disabled:opacity-60"
-        >
-          {busy ? "Enviando…" : label}
-        </button>
+        {rawBtPrimary ? (
+          <button
+            type="button"
+            onClick={() => void handleRawBtPrint()}
+            disabled={busy}
+            className="min-h-12 rounded-xl bg-brand-600 px-4 text-sm font-bold text-white disabled:opacity-60"
+          >
+            {busy ? "Abriendo…" : `${label} (RawBT)`}
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => void handlePrint()}
+            disabled={busy}
+            className="min-h-12 rounded-xl bg-brand-600 px-4 text-sm font-bold text-white disabled:opacity-60"
+          >
+            {busy ? "Enviando…" : label}
+          </button>
+        )}
         {onSystemPrint ? (
           <button
             type="button"
@@ -92,14 +105,14 @@ export function PrintTicketButton({
           </button>
         ) : null}
       </div>
-      {onRawBtPrint ? (
+      {rawBtPrimary ? (
         <button
           type="button"
-          onClick={() => void handleRawBtPrint()}
+          onClick={() => void handlePrint()}
           disabled={busy}
-          className="mt-2 min-h-10 text-xs font-bold text-brand-700 underline disabled:opacity-60"
+          className="mt-2 min-h-10 text-xs font-bold text-stone-600 underline disabled:opacity-60"
         >
-          Bluetooth clásico (RawBT)
+          Guardar para impresora USB
         </button>
       ) : null}
       {feedback ? (
