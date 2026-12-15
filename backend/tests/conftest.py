@@ -5,7 +5,6 @@ from decimal import Decimal
 import pytest
 from fastapi.testclient import TestClient
 
-from app.auth import reset_admin_rate_limit
 from app.config import Settings, get_settings
 from app.main import create_app
 from app.routers.admin import get_admin_repository
@@ -188,11 +187,9 @@ def client(
 
 @pytest.fixture
 def secured_client(client: TestClient) -> Iterator[TestClient]:
-    """Cliente con claves configuradas, para probar los endpoints protegidos."""
-    reset_admin_rate_limit()
+    """Cliente con la clave del local configurada."""
     client.app.dependency_overrides[get_settings] = lambda: Settings(
-        admin_key="admin-secreta", device_key="local-secreta"
+        device_key="local-secreta"
     )
     yield client
     client.app.dependency_overrides.pop(get_settings, None)
-    reset_admin_rate_limit()

@@ -42,30 +42,12 @@ def test_reports_accept_the_device_key(secured_client: TestClient) -> None:
     assert response.status_code == 200
 
 
-def test_admin_requires_the_admin_key(secured_client: TestClient) -> None:
-    assert secured_client.get("/admin/catalog").status_code == 401
+def test_admin_is_open_without_key(secured_client: TestClient) -> None:
+    assert secured_client.get("/admin/catalog").status_code == 200
     assert (
-        secured_client.get("/admin/catalog", headers={"X-Admin-Key": "otra"}).status_code
-        == 401
-    )
-    assert secured_client.get("/admin/catalog", headers=ADMIN_HEADERS).status_code == 200
-
-
-def test_admin_is_closed_when_the_key_is_not_configured(client: TestClient) -> None:
-    response = client.get("/admin/catalog", headers=ADMIN_HEADERS)
-
-    assert response.status_code == 503
-
-
-def test_admin_limits_failed_attempts(secured_client: TestClient) -> None:
-    for _ in range(5):
-        response = secured_client.get(
-            "/admin/catalog", headers={"X-Admin-Key": "incorrecta"}
-        )
-        assert response.status_code == 401
-
-    blocked = secured_client.get(
-        "/admin/catalog", headers={"X-Admin-Key": "incorrecta"}
+        secured_client.get("/admin/catalog", headers=ADMIN_HEADERS).status_code == 200
     )
 
-    assert blocked.status_code == 429
+
+def test_admin_is_open_when_no_key_is_configured(client: TestClient) -> None:
+    assert client.get("/admin/catalog").status_code == 200

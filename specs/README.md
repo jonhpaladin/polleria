@@ -20,9 +20,11 @@ sus dudas estén resueltas; aquí solo se fija el orden y el porqué.
 | 013 | `013-historial-ventas` | Historial de ventas y exportación CSV | 006 | cerrada por ratificación del dueño (2026-11-23) |
 | 014 | `014-responsive-movil` | Precios del día en celular, máximo $300 y logo de la mascota | 005, 006 | activa (2026-11-30) |
 | 015 | `015-hotfix-impresora` | Descubrimiento BLE/USB genérico para la Ele-Gate IM.14 | 009 | activa (2026-12-15) |
+| 016 | `016-simplificar-admin` | RawBT como método principal y administración sin clave | 008, 015 | activa (2026-12-15) |
 
-Orden de trabajo: **003 imágenes y 009 impresión cerradas (2026-11-26)**; **014 responsive y
-015 hotfix de impresora en curso**; 010 multidispositivo queda condicional.
+Orden de trabajo: **003 imágenes y 009 impresión cerradas (2026-11-26)**; **014 responsive, 015
+hotfix de impresora y 016 simplificación de administración en curso**; 010 multidispositivo
+queda condicional.
 
 ## 002 — Venta offline
 
@@ -230,6 +232,19 @@ genérico (`acceptAllDevices` + característica escribible) y WebUSB genérico (
 **Decisiones**: fragmentos BLE de 20 bytes y USB de 64; si no hay característica BLE, explicar
 que puede ser SPP; la IM.14 no declara BLE, así que se ofrece USB/OTG y RawBT (`rawbt:base64`)
 como caminos reales.
+
+## 016 — RawBT principal y administración sin clave
+
+**Estado**: activa (2026-12-15); falta confirmación del dueño en el celular.
+
+**Objetivo**: ocultar BLE y usar RawBT como método principal, mostrar “Impresora lista
+(RawBT)” cuando ya se usó, y abrir el engrane de administración sin clave.
+
+**Fuera de alcance**: RawBT como servicio de Android, iOS, cola y encoder.
+
+**Decisiones**: `rawbtReady` se recuerda en `localStorage` (no es conexión viva); `/admin/*`
+queda sin `X-Admin-Key` por decisión del dueño; `DEVICE_KEY` sigue protegiendo sync/reportes.
+Riesgo documentado en `docs/seguridad.md`.
 
 ## Reglas para abrir la siguiente spec
 

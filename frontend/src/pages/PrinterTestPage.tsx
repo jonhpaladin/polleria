@@ -54,9 +54,9 @@ export function PrinterTestPage() {
             Página de prueba para Android: BLE, USB, acentos, QR y código de barras.
           </p>
           <p className="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
-            Web Bluetooth solo muestra impresoras BLE. Si tu impresora aparece en Ajustes de
-            Bluetooth pero no en el selector, es Bluetooth clásico (SPP): usa USB con OTG o
-            instala RawBT, configura la impresora y prueba “Probar RawBT (SPP)”.
+            La IM.14 es Bluetooth clásico (SPP): la conexión BLE está deshabilitada. Usa RawBT y
+            el botón “Probar RawBT (SPP)”. Si la impresora no aparece en RawBT, revisa el permiso
+            de “Dispositivos cercanos”. El USB con OTG queda como alternativa.
           </p>
           <a
             href={RAWBT_STORE_URL}
@@ -75,9 +75,9 @@ export function PrinterTestPage() {
             <dd className="font-semibold text-stone-900">{printer.state.status}</dd>
             <dt className="text-stone-500">Dispositivo</dt>
             <dd className="font-semibold text-stone-900">{printer.state.deviceName ?? "—"}</dd>
-            <dt className="text-stone-500">Web Bluetooth</dt>
+            <dt className="text-stone-500">RawBT</dt>
             <dd className="font-semibold text-stone-900">
-              {printer.state.supportedBle ? "disponible" : "no disponible"}
+              {printer.state.rawbtReady ? "listo" : "sin usar"}
             </dd>
             <dt className="text-stone-500">WebUSB</dt>
             <dd className="font-semibold text-stone-900">
@@ -99,24 +99,13 @@ export function PrinterTestPage() {
           <button
             type="button"
             onClick={() => {
-              add("Solicitando BLE…");
-              void printer.connect("ble").then(() => add("Fin de conexión BLE."));
-            }}
-            disabled={!printer.state.supportedBle}
-            className="min-h-12 rounded-xl bg-brand-600 px-4 font-bold text-white disabled:opacity-40"
-          >
-            Conectar BLE
-          </button>
-          <button
-            type="button"
-            onClick={() => {
               add("Solicitando USB…");
               void printer.connect("usb").then(() => add("Fin de conexión USB."));
             }}
             disabled={!printer.state.supportedUsb}
             className="min-h-12 rounded-xl bg-stone-900 px-4 font-bold text-white disabled:opacity-40"
           >
-            Conectar USB
+            Conectar USB (opcional)
           </button>
           <button
             type="button"

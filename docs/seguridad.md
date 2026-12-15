@@ -34,19 +34,21 @@ Esto es lo que reportaba el Security Advisor de Supabase y ya está resuelto. No
 
 ## Pendiente 1 — Claves de la API en Render
 
-En Render → el servicio de la API → Environment, agrega:
+En Render → el servicio de la API → Environment, conserva:
 
 | Variable | Qué es | Cómo generarla |
 |---|---|---|
-| `ADMIN_KEY` | Clave larga del dueño para editar precios | `python -c "import secrets; print(secrets.token_urlsafe(32))"` |
-| `DEVICE_KEY` | Clave del local para sincronizar y ver reportes | Igual, otra clave distinta |
+| `DEVICE_KEY` | Clave del local para sincronizar y ver reportes | `python -c "import secrets; print(secrets.token_urlsafe(32))"` |
 
-- Guarda ambas en un gestor de contraseñas.
+- Guarda la clave en un gestor de contraseñas.
 - Con `DEVICE_KEY` configurada, `POST /sync` y `GET /reports/daily` exigen `X-Device-Key`.
   Sin ella siguen abiertos (solo para despliegue gradual); en producción debe estar puesta.
-- Sin `ADMIN_KEY`, `/admin/*` responde `503` y no se puede editar el catálogo.
-- En cada tablet, la primera sincronización pedirá la clave del local; se guarda solo en ese
-  dispositivo. La clave de administración se pide cada vez que se abre el engrane.
+- **`ADMIN_KEY` ya no se usa** (decisión del dueño, spec 016): `/admin/*` quedó abierto para
+  editar el catálogo desde el engrane sin clave. Cualquiera que conozca la URL de la API puede
+  modificar precios; si se quiere volver a proteger, hay que restaurar `require_admin`, el
+  encabezado `X-Admin-Key` y el formulario de clave.
+- En cada tablet, la primera sincronización pide la clave del local; se guarda solo en ese
+  dispositivo.
 
 ## Pendiente 2 — Cuenta de Supabase
 

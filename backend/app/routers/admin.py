@@ -5,7 +5,6 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth import require_admin
 from app.db import get_session
 from app.repositories.catalog import SqlCatalogRepository
 from app.schemas.admin import AdminProductUpdateIn
@@ -14,7 +13,6 @@ from app.schemas.catalog import CatalogOut, ProductOut
 router = APIRouter(
     prefix="/admin",
     tags=["administración"],
-    dependencies=[Depends(require_admin)],
 )
 
 

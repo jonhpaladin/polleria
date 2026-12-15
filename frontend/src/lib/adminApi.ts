@@ -37,7 +37,6 @@ export interface AdminRequestOptions {
 
 async function adminRequest(
   path: string,
-  adminKey: string,
   init: RequestInit,
   options: AdminRequestOptions,
 ): Promise<unknown> {
@@ -57,7 +56,6 @@ async function adminRequest(
         signal: controller.signal,
         headers: {
           Accept: "application/json",
-          "X-Admin-Key": adminKey,
           ...init.headers,
         },
       });
@@ -84,10 +82,9 @@ async function adminRequest(
 
 /** Catálogo completo, incluidos los productos inactivos. */
 export async function fetchAdminCatalog(
-  adminKey: string,
   options: AdminRequestOptions = {},
 ): Promise<Catalog> {
-  const raw = await adminRequest("/admin/catalog", adminKey, { method: "GET" }, options);
+  const raw = await adminRequest("/admin/catalog", { method: "GET" }, options);
   const result = validateCatalogPayload(raw);
   if (!result.ok) {
     throw new AdminApiError("INVALID_JSON", result.error.detail);
@@ -99,12 +96,10 @@ export async function fetchAdminCatalog(
 export async function updateAdminProduct(
   productId: string,
   update: AdminProductUpdate,
-  adminKey: string,
   options: AdminRequestOptions = {},
 ): Promise<void> {
   await adminRequest(
     `/admin/products/${encodeURIComponent(productId)}`,
-    adminKey,
     {
       method: "PUT",
       headers: { "Content-Type": "application/json" },

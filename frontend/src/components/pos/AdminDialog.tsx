@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import {
   AdminApiError,
@@ -100,7 +100,9 @@ function buildPrices(row: DraftRow): AdminPriceInput[] {
 
 function errorMessage(error: unknown): string {
   if (error instanceof AdminApiError) {
-    if (error.status === 401) return "La clave no es correcta.";
+    if (error.status === 401) {
+      return "La API todavía pide la clave de administración; espera a que se publique el backend.";
+    }
     if (error.status === 429) return "Demasiados intentos. Espera un minuto.";
     if (error.status === 503) return "La administración no está configurada en la API.";
     return error.message;
@@ -108,17 +110,16 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : "No se pudieron guardar los cambios.";
 }
 
-/** Edición de precios y estado del catálogo; la clave vive solo en memoria. */
+/** Edición de precios y estado del catálogo; sin clave de administración (spec 016). */
 export function AdminDialog({
   onClose,
   onPublished,
   onConfigureDeviceKey,
 }: AdminDialogProps) {
-  const [adminKey, setAdminKey] = useState("");
   const [rows, setRows] = useState<DraftRow[]>([]);
   const [initial, setInitial] = useState<Map<string, DraftRow>>(new Map());
-  const [unlocked, setUnlocked] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [loadingCatalog, setLoadingCatalog] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [pinConfigured, setPinConfigured] = useState(() => hasVoidPin());
@@ -136,29 +137,33 @@ export function AdminDialog({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [onClose]);
 
-  function applyCatalog(catalog: Catalog) {
+  const applyCatalog = useCallback((catalog: Catalog) => {
     const categoryNames = new Map(
       catalog.categories.map((category) => [category.id, category.name]),
     );
     const next = catalog.products.map((product) => toDraft(product, categoryNames));
     setRows(next);
     setInitial(new Map(next.map((row) => [row.productId, { ...row }])));
-  }
+  }, []);
 
-  async function handleUnlock(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!adminKey.trim()) return;
-    setBusy(true);
-    setError(null);
-    try {
-      applyCatalog(await fetchAdminCatalog(adminKey.trim()));
-      setUnlocked(true);
-    } catch (cause: unknown) {
-      setError(errorMessage(cause));
-    } finally {
-      setBusy(false);
-    }
-  }
+  useEffect(() => {
+    let active = true;
+    void fetchAdminCatalog()
+      .then((catalog) => {
+        if (!active) return;
+        applyCatalog(catalog);
+        setError(null);
+      })
+      .catch((cause: unknown) => {
+        if (active) setError(errorMessage(cause));
+      })
+      .finally(() => {
+        if (active) setLoadingCatalog(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [applyCatalog]);
 
   function updateRow(productId: string, patch: Partial<DraftRow>) {
     setRows((current) =>
@@ -170,7 +175,7 @@ export function AdminDialog({
   const dirtyRows = rows.filter((row) => changed(row, initial.get(row.productId)));
 
   async function handleSave() {
-    if (!adminKey.trim() || dirtyRows.length === 0) return;
+    if (dirtyRows.length === 0) return;
     setBusy(true);
     setError(null);
     setMessage(null);
@@ -191,18 +196,14 @@ export function AdminDialog({
       }
 
       for (const item of updates) {
-        await updateAdminProduct(item.productId, item.update, adminKey.trim());
+        await updateAdminProduct(item.productId, item.update);
       }
-      applyCatalog(await fetchAdminCatalog(adminKey.trim()));
+      applyCatalog(await fetchAdminCatalog());
       setMessage(
         `Publicado: ${updates.length} producto(s). Las cajas lo recibirán en unos minutos.`,
       );
       onPublished();
     } catch (cause: unknown) {
-      if (cause instanceof AdminApiError && cause.status === 401) {
-        setUnlocked(false);
-        setRows([]);
-      }
       setError(errorMessage(cause));
     } finally {
       setBusy(false);
@@ -248,7 +249,7 @@ export function AdminDialog({
               Catálogo y precios
             </h2>
             <p className="text-xs text-stone-500">
-              Solo el dueño. La clave no se guarda en este dispositivo.
+              Edita precios y estado. Los cambios se publican al instante.
             </p>
           </div>
           <button
@@ -260,40 +261,15 @@ export function AdminDialog({
           </button>
         </header>
 
-        {!unlocked ? (
-          <form onSubmit={handleUnlock} className="space-y-3 p-4">
-            <label className="block text-sm font-semibold text-stone-700" htmlFor="admin-key">
-              Clave de administración
-            </label>
-            <input
-              id="admin-key"
-              type="password"
-              autoFocus
-              autoComplete="current-password"
-              value={adminKey}
-              onChange={(event) => setAdminKey(event.target.value)}
-              className="h-12 w-full rounded-lg border border-stone-300 bg-white px-3 text-base"
-            />
-            <button
-              type="submit"
-              disabled={busy}
-              className="min-h-12 w-full rounded-lg bg-brand-600 font-bold text-white disabled:opacity-60"
-            >
-              {busy ? "Entrando…" : "Entrar"}
-            </button>
-            {error ? (
-              <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
-                {error}
-              </p>
-            ) : null}
-          </form>
-        ) : (
-          <>
+        <>
             <div className="flex-1 overflow-y-auto p-4">
               <p className="mb-3 rounded-lg bg-accent-100 px-3 py-2 text-sm text-accent-700">
                 Guardar publica los cambios al instante y reemplaza la hoja de precios de hoy en
                 las cajas conectadas.
               </p>
+              {loadingCatalog ? (
+                <p className="py-6 text-center text-sm text-stone-600">Cargando catálogo…</p>
+              ) : null}
               <div className="grid gap-3 lg:grid-cols-2">
                 {rows.map((row) => (
                   <div key={row.productId} className="rounded-xl border border-stone-200 bg-white p-3">
@@ -430,7 +406,6 @@ export function AdminDialog({
               </div>
             </footer>
           </>
-        )}
       </div>
     </div>
   );

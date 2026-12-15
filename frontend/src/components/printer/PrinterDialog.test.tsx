@@ -12,6 +12,7 @@ function state(overrides: Partial<PrinterState> = {}): PrinterState {
     deviceName: null,
     supportedBle: false,
     supportedUsb: false,
+    rawbtReady: false,
     pending: 0,
     failed: 0,
     uncertain: 0,
@@ -43,7 +44,7 @@ function printer(overrides: Partial<UsePrinterResult> = {}): UsePrinterResult {
 }
 
 describe("PrinterDialog", () => {
-  it("explica el fallback cuando no hay Web Bluetooth ni WebUSB", async () => {
+  it("prioriza RawBT y no ofrece conexión BLE", async () => {
     const listAttentionJobs = vi.fn().mockResolvedValue([]);
     render(
       <PrinterDialog
@@ -52,9 +53,8 @@ describe("PrinterDialog", () => {
       />,
     );
 
-    expect(
-      screen.getByText(/Este navegador no soporta impresión directa/),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Probar RawBT (SPP)" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Conectar Bluetooth/i })).not.toBeInTheDocument();
     await waitFor(() => expect(listAttentionJobs).toHaveBeenCalled());
   });
 

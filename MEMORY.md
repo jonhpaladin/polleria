@@ -2,14 +2,14 @@
 Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo que ya no te aporte
 
 ## Estado actual (2026-12-15)
-- Specs 001…013 cerradas; 014 y 015 activas; 010 condicional.
+- Specs 001…013 cerradas; 014, 015 y 016 activas; 010 condicional.
 - 009 cerrada por ratificación: impresión 58 mm por BLE/WebUSB y fallback `window.print()`.
 - 003: 25 WebP 512×512 (1.09 MB) precacheadas, mapa SKU→archivo y tarjeta visual; sin bebidas.
 - 013 validada por el dueño: historial local por rango, búsqueda por folio y CSV con anuladas.
 - 008: administración de precios, claves de API y RLS desplegadas; `ADMIN_KEY` y `DEVICE_KEY` ya configuradas en Render.
 - Catálogo real con 25 productos activos: 11 con precio confirmado y 14 temporales a $100; 17 inactivos.
 - Desplegado: API `https://polleria-api-homu.onrender.com` y PWA `https://polleria-q84.pages.dev`; CORS exige orígenes exactos.
-- Tests: backend 59 passed + 4 skipped; frontend 315 passed en 51 archivos; `ruff`, `lint`, `typecheck`, `build`, `seed:check` e `images:check` verdes.
+- Tests: backend 58 passed + 4 skipped; frontend 315 passed en 51 archivos; `ruff`, `lint`, `typecheck`, `build`, `seed:check` e `images:check` verdes.
 - Supabase con `0001`…`0004`; RLS activo y `anon`/`authenticated` sin permisos.
 
 ## Decisiones
@@ -34,13 +34,14 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Cola Dexie v5 `printJobs` con `pending/printing/printed/failed/uncertain`; incierto no auto.
 - `/printer-test` y `docs/impresoras-009.md`; prueba física cubierta por 015.
 
-## Spec 014/015 — Responsive y hotfix (activas)
+## Spec 014/015/016 — Responsive, impresora y admin (activas)
 - 014: precios móviles, tope $300 y logo; falta validación visual del dueño.
-- 015: BLE/USB genéricos y RawBT (`rawbt:base64`) para la Ele-Gate IM.14; T-015-06 falta probar con la impresora.
+- 015: BLE/USB genéricos y RawBT (`rawbt:base64`) para la Ele-Gate IM.14; T-015-06 falta probar.
+- 016: RawBT principal, BLE oculto, “RawBT listo” y `/admin/*` sin clave; falta confirmar en celular.
 
 ## Próximos pasos
-1. Probar la IM.14 con USB/OTG o RawBT en `/printer-test` y cerrar 015.
-2. Validar 014 en celular y cerrar el spec.
-3. Verificación de campo: respaldo/restauración y anulación en la tablet.
-4. Publicar precios reales cuando el dueño los defina.
-5. 010 multidispositivo solo si se abre una segunda caja.
+1. Confirmar 016 en celular: RawBT listo y engrane sin clave.
+2. Probar la IM.14 con RawBT o USB/OTG y cerrar 015.
+3. Validar 014 en celular y cerrar el spec.
+4. Verificación de campo: respaldo/restauración y anulación en la tablet.
+5. Publicar precios reales cuando el dueño los defina; 010 solo con segunda caja.

@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { buildDiagnosticTicket } from "@/printer/encoder";
 import { RAWBT_STORE_URL } from "@/printer/rawbt";
 import type { UsePrinterResult } from "@/hooks/usePrinter";
-import type { PrinterCodepage, PrintJob } from "@/types/print";
+import type { PrinterCodepage, PrinterState, PrintJob } from "@/types/print";
 
 const CODEPAGES: { value: PrinterCodepage; label: string }[] = [
   { value: "auto", label: "Automático" },
@@ -20,6 +20,11 @@ const STATUS_LABEL: Record<string, string> = {
   printing: "Imprimiendo…",
   error: "Error de impresora",
 };
+
+function statusLabel(state: PrinterState): string {
+  if (state.rawbtReady && state.status === "disconnected") return "Impresora lista (RawBT)";
+  return STATUS_LABEL[state.status] ?? "Sin impresora";
+}
 
 function jobStatusLabel(job: PrintJob): string {
   if (job.status === "uncertain") return "No sabemos si salió";
@@ -73,7 +78,7 @@ export function PrinterDialog({
             <h2 id="printer-title" className="text-xl font-black text-stone-900">
               Impresora
             </h2>
-            <p className="mt-1 text-sm text-stone-600">{STATUS_LABEL[state.status]}</p>
+            <p className="mt-1 text-sm text-stone-600">{statusLabel(state)}</p>
           </div>
           <button
             type="button"
@@ -88,7 +93,8 @@ export function PrinterDialog({
 
         <div className="mt-3 rounded-2xl border border-stone-200 bg-stone-50 p-3 text-sm text-stone-700">
           <p className="font-semibold text-stone-900">
-            {state.deviceName ?? "Ninguna impresora conectada"}
+            {state.deviceName ??
+              (state.rawbtReady ? "RawBT (Bluetooth clásico)" : "RawBT no configurado")}
           </p>
           {state.message ? (
             <p role="status" aria-live="polite" className="mt-1">
@@ -99,70 +105,44 @@ export function PrinterDialog({
             Pendientes: {state.pending} · Con error: {state.failed + state.uncertain}
           </p>
           <p className="mt-2 text-xs text-stone-500">
-            Web Bluetooth solo ve BLE. Si tu impresora solo aparece en Ajustes de Bluetooth, es
-            SPP: usa USB/OTG o RawBT para Bluetooth clásico.
+            La conexión BLE está deshabilitada. Usa RawBT para el Bluetooth clásico de la IM.14.
+            Si aún no aparece la impresora en RawBT, revisa el permiso de “Dispositivos cercanos”.
           </p>
         </div>
 
-        <div className="mt-3 grid gap-2 sm:grid-cols-2">
-          {state.supportedBle ? (
-            <button
-              type="button"
-              onClick={() => void printer.connect("ble")}
-              disabled={state.status === "connecting"}
-              className="min-h-12 rounded-xl bg-brand-600 px-4 font-bold text-white disabled:opacity-60"
-            >
-              Conectar Bluetooth (BLE)
-            </button>
+        <div className="mt-3 grid gap-2">
+          <button
+            type="button"
+            onClick={() => void printer.printTestWithRawBt()}
+            className="min-h-12 rounded-xl bg-brand-600 px-4 font-bold text-white"
+          >
+            Probar RawBT (SPP)
+          </button>
+          {state.rawbtReady ? (
+            <p className="text-center text-xs font-semibold text-emerald-700" role="status">
+              RawBT ya se usó en este dispositivo.
+            </p>
           ) : null}
           {state.supportedUsb ? (
             <button
               type="button"
               onClick={() => void printer.connect("usb")}
               disabled={state.status === "connecting"}
-              className="min-h-12 rounded-xl bg-stone-900 px-4 font-bold text-white disabled:opacity-60"
+              className="min-h-12 rounded-xl border border-stone-300 px-4 text-sm font-bold text-stone-800 disabled:opacity-60"
             >
-              Conectar USB
+              Conectar USB (OTG, opcional)
             </button>
           ) : null}
-          {!state.supportedBle && !state.supportedUsb ? (
-            <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900 sm:col-span-2">
-              Este navegador no soporta impresión directa. Usa “Imprimir con el sistema” o abre la
-              app en Chrome Android.
-            </p>
+          {state.supportedUsb &&
+          (state.status === "connected" || state.status === "printing") ? (
+            <button
+              type="button"
+              onClick={() => void printer.disconnect()}
+              className="min-h-12 rounded-xl border border-stone-300 px-4 text-sm font-bold text-stone-800"
+            >
+              Desconectar USB
+            </button>
           ) : null}
-        </div>
-
-        <div className="mt-2 grid gap-2 sm:grid-cols-2">
-          <button
-            type="button"
-            onClick={() => void printer.reconnect()}
-            className="min-h-12 rounded-xl border border-stone-300 px-4 text-sm font-bold text-stone-800"
-          >
-            Reconectar
-          </button>
-          <button
-            type="button"
-            onClick={() => void printer.disconnect()}
-            disabled={state.status !== "connected" && state.status !== "printing"}
-            className="min-h-12 rounded-xl border border-stone-300 px-4 text-sm font-bold text-stone-800 disabled:opacity-40"
-          >
-            Desconectar
-          </button>
-          <button
-            type="button"
-            onClick={() => void printer.printTest()}
-            className="min-h-12 rounded-xl border border-stone-300 px-4 text-sm font-bold text-stone-800"
-          >
-            Imprimir prueba
-          </button>
-          <button
-            type="button"
-            onClick={() => void printer.printTestWithRawBt()}
-            className="min-h-12 rounded-xl border border-stone-300 px-4 text-sm font-bold text-stone-800"
-          >
-            Probar RawBT (SPP)
-          </button>
           <button
             type="button"
             onClick={() => void printer.printWithSystem(buildDiagnosticTicket())}
@@ -284,7 +264,7 @@ export function PrinterBadge({ printer }: { printer: UsePrinterResult }) {
   const [open, setOpen] = useState(false);
   const { state } = printer;
   const pending = state.pending + state.failed + state.uncertain;
-  const label = STATUS_LABEL[state.status] ?? "Sin impresora";
+  const label = statusLabel(state);
 
   return (
     <>

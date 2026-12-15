@@ -32,6 +32,7 @@ import { isPrinterCodepage } from "@/types/print";
 
 const DEVICE_KEY = "polleria:printer-device";
 const CODEPAGE_KEY = "polleria:printer-codepage";
+const RAWBT_KEY = "polleria:rawbt-ready";
 
 interface StoredDevice {
   savedAtUtc: string;
@@ -84,6 +85,14 @@ function readCodepage(): PrinterCodepage {
   }
 }
 
+function readRawBtReady(): boolean {
+  try {
+    return localStorage.getItem(RAWBT_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Orquesta adaptadores y cola. La venta nunca espera a la impresora: `printTicket`
  * encola primero y, si hay conexión, drena en segundo plano.
@@ -116,6 +125,7 @@ export class PrinterService {
       deviceName: null,
       supportedBle: supported.ble,
       supportedUsb: supported.usb,
+      rawbtReady: readRawBtReady(),
       pending: 0,
       failed: 0,
       uncertain: 0,
@@ -316,12 +326,24 @@ export class PrinterService {
   /** RawBT imprime Bluetooth clásico (SPP) en Android; requiere la app instalada. */
   async printTicketWithRawBt(ticket: LocalTicket): Promise<void> {
     openRawBt(toPrintTicket(ticket), this.state.codepage);
-    this.patch({ message: "Abriendo RawBT para imprimir por Bluetooth clásico." });
+    this.markRawBtReady();
+    this.patch({ message: "RawBT abierto para imprimir por Bluetooth clásico." });
   }
 
   async printTestWithRawBt(): Promise<void> {
     openRawBtDiagnostic(this.state.codepage);
-    this.patch({ message: "Abriendo RawBT con el ticket de prueba." });
+    this.markRawBtReady();
+    this.patch({ message: "RawBT abierto con el ticket de prueba." });
+  }
+
+  /** RawBT no expone su estado; recordamos que ya se usó para no mostrar “sin impresora”. */
+  private markRawBtReady(): void {
+    try {
+      localStorage.setItem(RAWBT_KEY, "1");
+    } catch {
+      // Sin localStorage queda listo solo en esta sesión.
+    }
+    this.patch({ rawbtReady: true });
   }
 
   private async enqueueAndMaybePrint(

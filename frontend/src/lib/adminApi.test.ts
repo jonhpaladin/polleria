@@ -12,11 +12,11 @@ function jsonResponse(payload: unknown, status = 200): Response {
 }
 
 describe("fetchAdminCatalog", () => {
-  it("pide el catálogo completo con la clave de administración", async () => {
+  it("pide el catálogo completo sin clave de administración", async () => {
     const payload = makeWireCatalog();
     const fetchImpl = vi.fn(async () => jsonResponse(payload));
 
-    const catalog = await fetchAdminCatalog("clave-admin", {
+    const catalog = await fetchAdminCatalog({
       baseUrl: "http://api.test/",
       fetchImpl: fetchImpl as unknown as typeof fetch,
     });
@@ -26,16 +26,16 @@ describe("fetchAdminCatalog", () => {
       "http://api.test/admin/catalog",
       expect.objectContaining({
         method: "GET",
-        headers: expect.objectContaining({ "X-Admin-Key": "clave-admin" }),
+        headers: { Accept: "application/json" },
       }),
     );
   });
 
-  it("convierte un 401 en un error tipado para volver a pedir la clave", async () => {
+  it("convierte un 401 en un error tipado", async () => {
     const fetchImpl = vi.fn(async () => jsonResponse({}, 401));
 
     await expect(
-      fetchAdminCatalog("mala", {
+      fetchAdminCatalog({
         baseUrl: "http://api.test",
         fetchImpl: fetchImpl as unknown as typeof fetch,
       }),
@@ -46,7 +46,7 @@ describe("fetchAdminCatalog", () => {
     const fetchImpl = vi.fn(async () => jsonResponse({ updated_at: "x", products: [] }));
 
     await expect(
-      fetchAdminCatalog("clave", {
+      fetchAdminCatalog({
         baseUrl: "http://api.test",
         fetchImpl: fetchImpl as unknown as typeof fetch,
       }),
@@ -61,7 +61,6 @@ describe("updateAdminProduct", () => {
     await updateAdminProduct(
       "prd-pierna",
       { active: false, prices: [{ tier: "lista", price: "52.00", is_default: true }] },
-      "clave-admin",
       { baseUrl: "http://api.test", fetchImpl: fetchImpl as unknown as typeof fetch },
     );
 
@@ -69,10 +68,10 @@ describe("updateAdminProduct", () => {
       "http://api.test/admin/products/prd-pierna",
       expect.objectContaining({
         method: "PUT",
-        headers: expect.objectContaining({
+        headers: {
+          Accept: "application/json",
           "Content-Type": "application/json",
-          "X-Admin-Key": "clave-admin",
-        }),
+        },
         body: JSON.stringify({
           active: false,
           prices: [{ tier: "lista", price: "52.00", is_default: true }],

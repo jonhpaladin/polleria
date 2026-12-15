@@ -64,6 +64,8 @@ export interface PrinterState {
   deviceName: string | null;
   supportedBle: boolean;
   supportedUsb: boolean;
+  /** true cuando el usuario ya usó RawBT en este dispositivo (no es una conexión viva). */
+  rawbtReady: boolean;
   pending: number;
   failed: number;
   uncertain: number;
