@@ -34,7 +34,7 @@ function encoderOptions(options: EncodeTicketOptions): ReceiptPrinterEncoderOpti
     codepageCandidates:
       options.codepage && options.codepage !== "auto"
         ? ([options.codepage] as ReceiptPrinterEncoderOptions["codepageCandidates"])
-        : undefined,
+        : (["cp858", "cp850"] as ReceiptPrinterEncoderOptions["codepageCandidates"]),
   };
 }
 
@@ -43,6 +43,7 @@ export function buildTicket(ticket: PrintTicket, options: EncodeTicketOptions = 
   const encoder = new ReceiptPrinterEncoder(encoderOptions(options));
 
   encoder.initialize();
+  encoder.codepage(options.codepage ?? "auto");
   encoder.align("center").bold(true).size(1, 1).line("POLLERÍA EL WERO");
   encoder.bold(false).line("Pollo y complementos").newline();
   encoder.align("left").line(`Folio #${ticket.localFolio}`).line(printDateTime(ticket.soldAtUtc));

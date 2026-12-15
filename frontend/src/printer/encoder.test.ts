@@ -100,6 +100,15 @@ describe("ticket de impresión", () => {
     expect(text).toContain("TOTAL");
   });
 
+  it("selecciona cp858 y conserva la Í de POLLERÍA", () => {
+    const bytes = buildTicket(toPrintTicket(sampleTicket()));
+    const text = ascii(bytes);
+
+    expect(text).toContain("\x1bt\x13");
+    expect(text).not.toContain("POLLER?A");
+    expect(text).toContain("Empanada de cha");
+  });
+
   it("marca un ticket anulado", () => {
     const bytes = buildTicket(
       toPrintTicket(sampleTicket({ status: "voided", voidReason: "Cobro incorrecto" })),
