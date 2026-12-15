@@ -18,6 +18,7 @@ export interface UsePrinterResult {
   retryFailed: (id: number) => Promise<void>;
   retryUncertain: (id: number) => Promise<void>;
   discard: (id: number) => Promise<void>;
+  discardPending: () => Promise<number>;
   listAttentionJobs: () => Promise<PrintJob[]>;
   setCodepage: (codepage: PrinterCodepage) => void;
 }
@@ -56,6 +57,7 @@ export function usePrinter(service: PrinterService = getPrinterService()): UsePr
   const retryFailed = useCallback((id: number) => service.retryFailed(id), [service]);
   const retryUncertain = useCallback((id: number) => service.retryUncertain(id), [service]);
   const discard = useCallback((id: number) => service.discard(id), [service]);
+  const discardPending = useCallback(() => service.discardPending(), [service]);
   const listAttentionJobs = useCallback(() => service.listAttentionJobs(), [service]);
   const setCodepage = useCallback(
     (codepage: PrinterCodepage) => service.setCodepage(codepage),
@@ -76,6 +78,7 @@ export function usePrinter(service: PrinterService = getPrinterService()): UsePr
     retryFailed,
     retryUncertain,
     discard,
+    discardPending,
     listAttentionJobs,
     setCodepage,
   };

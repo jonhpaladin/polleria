@@ -99,10 +99,43 @@ export async function markUncertain(
   });
 }
 
+export async function settleTicketPrintJobs(
+  db: PolleriaDb,
+  clientOrderUuid: string,
+  now = new Date(),
+): Promise<number> {
+  return db.transaction("rw", db.printJobs, async () => {
+    const jobs = await db.printJobs
+      .where("clientOrderUuid")
+      .equals(clientOrderUuid)
+      .filter((job) => job.status !== "printed")
+      .toArray();
+    for (const job of jobs) {
+      if (job.id) {
+        await db.printJobs.update(job.id, {
+          status: "printed",
+          printedAtUtc: now.toISOString(),
+          lastError: null,
+        });
+      }
+    }
+    return jobs.length;
+  });
+}
+
 export async function retryPrintJob(db: PolleriaDb, id: number): Promise<void> {
   await db.printJobs.update(id, {
     status: "pending",
     lastError: null,
+  });
+}
+
+export async function discardPendingPrintJobs(db: PolleriaDb = getDb()): Promise<number> {
+  return db.transaction("rw", db.printJobs, async () => {
+    const jobs = await db.printJobs.where("status").equals("pending").toArray();
+    const ids = jobs.map((job) => job.id).filter((id): id is number => id !== undefined);
+    await db.printJobs.bulkDelete(ids);
+    return ids.length;
   });
 }
 

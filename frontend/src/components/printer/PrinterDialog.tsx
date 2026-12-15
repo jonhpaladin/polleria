@@ -104,6 +104,23 @@ export function PrinterDialog({
           <p className="mt-1 text-xs text-stone-500">
             Pendientes: {state.pending} · Con error: {state.failed + state.uncertain}
           </p>
+          {state.pending > 0 ? (
+            <button
+              type="button"
+              onClick={() => {
+                if (
+                  window.confirm(
+                    "¿Descartar los tickets viejos en cola de impresión? Las ventas no se borran.",
+                  )
+                ) {
+                  void printer.discardPending().then(reloadJobs);
+                }
+              }}
+              className="mt-2 min-h-10 rounded-full border border-stone-300 px-3 text-xs font-bold text-stone-700"
+            >
+              Limpiar pendientes ({state.pending})
+            </button>
+          ) : null}
           <p className="mt-2 text-xs text-stone-500">
             La conexión BLE está deshabilitada. Usa RawBT para el Bluetooth clásico de la IM.14.
             Si aún no aparece la impresora en RawBT, revisa el permiso de “Dispositivos cercanos”.

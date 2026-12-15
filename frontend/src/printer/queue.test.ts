@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createDb, type PolleriaDb } from "@/lib/db";
 import {
   claimNextPrintJob,
+  discardPendingPrintJobs,
   enqueuePrintJob,
   listAttentionPrintJobs,
   markPrinted,
@@ -11,6 +12,7 @@ import {
   printQueueCounts,
   recoverInterruptedPrintJobs,
   retryPrintJob,
+  settleTicketPrintJobs,
 } from "@/printer/queue";
 import { toPrintTicket } from "@/printer/ticket";
 import type { Cents } from "@/types/catalog";
@@ -116,5 +118,28 @@ describe("cola de impresión", () => {
 
     expect(await recoverInterruptedPrintJobs(db)).toBe(1);
     expect(await printQueueCounts(db)).toEqual({ pending: 0, failed: 0, uncertain: 1 });
+  });
+
+  it("cierra los trabajos pendientes cuando el ticket ya salió por RawBT", async () => {
+    const db = newDb();
+    const model = toPrintTicket(ticket());
+
+    await enqueuePrintJob(model, "sale", { db });
+    const settled = await settleTicketPrintJobs(db, model.clientOrderUuid);
+
+    expect(settled).toBe(1);
+    expect(await printQueueCounts(db)).toEqual({ pending: 0, failed: 0, uncertain: 0 });
+    expect((await db.printJobs.toArray())[0]?.status).toBe("printed");
+  });
+
+  it("descarta solo los trabajos pendientes viejos", async () => {
+    const db = newDb();
+
+    await enqueuePrintJob(toPrintTicket(ticket()), "sale", { db });
+    const removed = await discardPendingPrintJobs(db);
+
+    expect(removed).toBe(1);
+    expect(await printQueueCounts(db)).toEqual({ pending: 0, failed: 0, uncertain: 0 });
+    expect(await db.printJobs.count()).toBe(0);
   });
 });

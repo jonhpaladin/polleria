@@ -37,6 +37,7 @@ function printer(overrides: Partial<UsePrinterResult> = {}): UsePrinterResult {
     retryFailed: vi.fn(),
     retryUncertain: vi.fn(),
     discard: vi.fn(),
+    discardPending: vi.fn().mockResolvedValue(0),
     listAttentionJobs: vi.fn().mockResolvedValue([]),
     setCodepage: vi.fn(),
     ...overrides,
@@ -76,5 +77,24 @@ describe("PrinterDialog", () => {
 
     expect(screen.getByRole("dialog", { name: "Impresora" })).toBeInTheDocument();
     await waitFor(() => expect(listAttentionJobs).toHaveBeenCalled());
+  });
+
+  it("permite limpiar los tickets pendientes viejos sin tocar las ventas", async () => {
+    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(true);
+    const discardPending = vi.fn().mockResolvedValue(2);
+    render(
+      <PrinterDialog
+        printer={printer({
+          state: state({ pending: 2 }),
+          discardPending,
+        })}
+        onClose={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Limpiar pendientes (2)" }));
+
+    await waitFor(() => expect(discardPending).toHaveBeenCalledTimes(1));
+    confirmSpy.mockRestore();
   });
 });

@@ -8,6 +8,7 @@ import { buildDiagnosticTicket, buildTicket } from "@/printer/encoder";
 import { openRawBt, openRawBtDiagnostic } from "@/printer/rawbt";
 import {
   claimNextPrintJob,
+  discardPendingPrintJobs,
   discardPrintJob,
   enqueuePrintJob,
   listAttentionPrintJobs,
@@ -16,6 +17,7 @@ import {
   printQueueCounts,
   recoverInterruptedPrintJobs,
   retryPrintJob,
+  settleTicketPrintJobs,
 } from "@/printer/queue";
 import { toPrintTicket } from "@/printer/ticket";
 import type { LocalTicket } from "@/types/sale";
@@ -325,8 +327,14 @@ export class PrinterService {
 
   /** RawBT imprime Bluetooth clásico (SPP) en Android; requiere la app instalada. */
   async printTicketWithRawBt(ticket: LocalTicket): Promise<void> {
-    openRawBt(toPrintTicket(ticket), this.state.codepage);
     this.markRawBtReady();
+    try {
+      await settleTicketPrintJobs(this.db, ticket.clientOrderUuid, this.now());
+      await this.refreshCounts();
+    } catch (cause) {
+      console.warn("PRINT_RAWBT_SETTLE_FAILED", cause);
+    }
+    openRawBt(toPrintTicket(ticket), this.state.codepage);
     this.patch({ message: "RawBT abierto para imprimir por Bluetooth clásico." });
   }
 
@@ -462,6 +470,19 @@ export class PrinterService {
   async discard(id: number): Promise<void> {
     await discardPrintJob(this.db, id);
     await this.refreshCounts();
+  }
+
+  /** Limpia trabajos viejos en cola; no toca ventas ni tickets ya impresos. */
+  async discardPending(): Promise<number> {
+    const removed = await discardPendingPrintJobs(this.db);
+    await this.refreshCounts();
+    this.patch({
+      message:
+        removed > 0
+          ? `Se limpiaron ${removed} ticket(s) pendiente(s).`
+          : "No había tickets pendientes.",
+    });
+    return removed;
   }
 
   async listAttentionJobs(): Promise<PrintJob[]> {
