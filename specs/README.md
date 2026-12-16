@@ -22,10 +22,11 @@ sus dudas estén resueltas; aquí solo se fija el orden y el porqué.
 | 015 | `015-hotfix-impresora` | Descubrimiento BLE/USB genérico para la Ele-Gate IM.14 | 009 | cerrada por ratificación del dueño (2026-12-15) |
 | 016 | `016-simplificar-admin` | RawBT como método principal y administración sin clave | 008, 015 | cerrada por ratificación del dueño (2026-12-15) |
 | 017 | `017-catalogo-precios` | Catálogo de 35 productos con precios, unidades y prompts actualizados | 003, 007, 008 | activa (2026-12-16); falta validación e imágenes |
+| 018 | `018-hotfix-peso-ticket` | Peso editable en kilos y dirección Porvenir 275 en el ticket | 002, 005, 007, 009, 017 | activa (2026-12-16); falta validación en campo |
 
-Orden de trabajo: **003 imágenes y 009 impresión cerradas (2026-11-26)**; **014 responsive y
-017 catálogo en curso**; **015 y 016 cerradas (2026-12-15)**; 010 multidispositivo queda
-condicional.
+Orden de trabajo: **003 imágenes y 009 impresión cerradas (2026-11-26)**; **014 responsive, 017
+catálogo y 018 hotfix de peso/ticket en curso**; **015 y 016 cerradas (2026-12-15)**; 010
+multidispositivo queda condicional.
 
 ## 002 — Venta offline
 
@@ -261,6 +262,17 @@ rajas y dejar prompts para las imágenes nuevas.
 **Decisiones**: 35 productos activos; Salsas por kilo a $60; papas por kilo ($70 y $85); Mole
 único en Complementos a $100/kg; los productos no listados se conservan; 23 imágenes existentes
 y 12 respaldos de inicial; los tickets históricos no se tocan.
+
+## 018 — Hotfix de peso editable y dirección del ticket
+
+**Estado**: activa (2026-12-16); implementada y pendiente de validación en campo.
+
+**Objetivo**: permitir escribir pesos en kilos como `1.050` o `2.100` en la hoja del producto y
+el carrito, y mostrar `Porvenir 275` debajo de «Pollería El Wero» en el ticket.
+
+**Decisiones**: el estado sigue en gramos enteros (1–20,000 g); se aceptan punto o coma con hasta
+tres decimales; los atajos y ±250 g se conservan; un texto inválido no modifica el carrito y
+deshabilita «Agregar» en la hoja.
 
 ## Reglas para abrir la siguiente spec
 
