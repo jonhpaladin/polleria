@@ -45,7 +45,7 @@ export function buildTicket(ticket: PrintTicket, options: EncodeTicketOptions = 
   encoder.initialize();
   encoder.codepage(options.codepage ?? "auto");
   encoder.align("center").bold(true).size(1, 1).line("POLLERÍA EL WERO");
-  encoder.bold(false).line("Pollo y complementos").newline();
+  encoder.bold(false).line("Porvenir 275").line("Pollo y complementos").newline();
   encoder.align("left").line(`Folio #${ticket.localFolio}`).line(printDateTime(ticket.soldAtUtc));
   encoder.line(`Pago: ${printPaymentLabel(ticket)}`);
   encoder.line("-".repeat(PRINT_COLUMNS));

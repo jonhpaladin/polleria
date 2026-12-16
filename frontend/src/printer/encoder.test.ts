@@ -109,6 +109,16 @@ describe("ticket de impresión", () => {
     expect(text).toContain("Empanada de cha");
   });
 
+  it("muestra la dirección Porvenir 275 debajo del nombre del negocio", () => {
+    const text = ascii(buildTicket(toPrintTicket(sampleTicket())));
+    const businessIndex = text.indexOf("POLLER");
+    const addressIndex = text.indexOf("Porvenir 275");
+
+    expect(businessIndex).toBeGreaterThanOrEqual(0);
+    expect(addressIndex).toBeGreaterThan(businessIndex);
+    expect(addressIndex).toBeLessThan(text.indexOf("Pollo y complementos"));
+  });
+
   it("marca un ticket anulado", () => {
     const bytes = buildTicket(
       toPrintTicket(sampleTicket({ status: "voided", voidReason: "Cobro incorrecto" })),
