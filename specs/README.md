@@ -21,9 +21,11 @@ sus dudas estén resueltas; aquí solo se fija el orden y el porqué.
 | 014 | `014-responsive-movil` | Precios del día en celular, máximo $300 y logo de la mascota | 005, 006 | activa (2026-11-30) |
 | 015 | `015-hotfix-impresora` | Descubrimiento BLE/USB genérico para la Ele-Gate IM.14 | 009 | cerrada por ratificación del dueño (2026-12-15) |
 | 016 | `016-simplificar-admin` | RawBT como método principal y administración sin clave | 008, 015 | cerrada por ratificación del dueño (2026-12-15) |
+| 017 | `017-catalogo-precios` | Catálogo de 35 productos con precios, unidades y prompts actualizados | 003, 007, 008 | activa (2026-12-16); falta validación e imágenes |
 
-Orden de trabajo: **003 imágenes y 009 impresión cerradas (2026-11-26)**; **014 responsive en
-curso**; **015 y 016 cerradas (2026-12-15)**; 010 multidispositivo queda condicional.
+Orden de trabajo: **003 imágenes y 009 impresión cerradas (2026-11-26)**; **014 responsive y
+017 catálogo en curso**; **015 y 016 cerradas (2026-12-15)**; 010 multidispositivo queda
+condicional.
 
 ## 002 — Venta offline
 
@@ -246,6 +248,19 @@ selecciona cp858 (`ESC t 19`) para acentos; RawBT es el botón principal y cierr
 del ticket; el diálogo tiene “Limpiar pendientes” para colas viejas; `/admin/*` queda sin
 `X-Admin-Key` por decisión del dueño; `DEVICE_KEY` sigue protegiendo sync/reportes. Riesgo
 documentado en `docs/seguridad.md`.
+
+## 017 — Catálogo y precios actualizados
+
+**Estado**: activa (2026-12-16); semilla, Supabase y API actualizados, faltan imágenes y
+validación del dueño.
+
+**Objetivo**: agregar los productos de la lista de precios del dueño, actualizar precios y
+unidades, unificar los moles en un solo «Mole», cambiar empanadas de pollo por empanadas de
+rajas y dejar prompts para las imágenes nuevas.
+
+**Decisiones**: 35 productos activos; Salsas por kilo a $60; papas por kilo ($70 y $85); Mole
+único en Complementos a $100/kg; los productos no listados se conservan; 23 imágenes existentes
+y 12 respaldos de inicial; los tickets históricos no se tocan.
 
 ## Reglas para abrir la siguiente spec
 

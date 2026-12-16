@@ -1,15 +1,15 @@
 # MEMORY.md — Memoria de Arquitectura y Estado del POS
 Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo que ya no te aporte
 
-## Estado actual (2026-12-15)
-- Specs 001…013 cerradas; 014 activa; 015 y 016 cerradas (2026-12-15); 010 condicional.
+## Estado actual (2026-12-16)
+- Specs 001…013 cerradas; 014 y 017 activas; 015 y 016 cerradas (2026-12-15); 010 condicional.
 - 009 cerrada: impresión 58 mm con fallback `window.print()`; en campo se usa RawBT/SPP.
-- 003: 25 WebP 512×512 (1.09 MB) precacheadas, mapa SKU→archivo y tarjeta visual; sin bebidas.
+- 003/017: 23 WebP 512×512 precacheadas y 12 respaldos para 35 productos activos; 0.99 MB; sin bebidas.
 - 013 validada por el dueño: historial local por rango, búsqueda por folio y CSV con anuladas.
 - 008: administración de precios, clave del local y RLS desplegadas; `DEVICE_KEY` en Render; `ADMIN_KEY` eliminada por 016.
-- Catálogo real con 25 productos activos: 11 con precio confirmado y 14 temporales a $100; 17 inactivos.
+- Catálogo real con 35 productos activos y precios de la lista del dueño (2026-12-16); 20 inactivos.
 - Desplegado: API `https://polleria-api-homu.onrender.com` y PWA `https://polleria-q84.pages.dev`; CORS exige orígenes exactos.
-- Tests: backend 58 passed + 4 skipped; frontend 319 passed en 51 archivos; `ruff`, `lint`, `typecheck`, `build`, `seed:check` e `images:check` verdes.
+- Tests: backend 59 passed + 4 skipped; frontend 319 passed en 51 archivos; `ruff`, `lint`, `typecheck`, `build`, `seed:check` e `images:check` verdes.
 - Supabase con `0001`…`0004`; RLS activo y `anon`/`authenticated` sin permisos.
 
 ## Decisiones
@@ -25,7 +25,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 ## Specs cerradas
 - **002/004:** hoja diaria, carrito, ticket + outbox atómicos, backoff 2 s→5 min y 4xx terminal.
 - **005/006:** hoja de producto, carrito en pestaña, corte por día, efectivo contado y conciliación.
-- **007:** 25 productos reales (sin bebidas), identidad rojo/amarillo con mascota; imágenes para 003.
+- **007:** catálogo real original (25 productos, sin bebidas), identidad rojo/amarillo con mascota.
 - **008:** engrane con clave, edición de precios, clave del local, 401 reintentable y RLS.
 - **011:** respaldo con tickets, outbox, cortes y precios; restauración que no borra.
 
@@ -34,13 +34,16 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Cola Dexie v5 `printJobs` con `pending/printing/printed/failed/uncertain`; incierto no auto.
 - `/printer-test` y `docs/impresoras-009.md`; prueba física cubierta por 015.
 
-## Spec 014 (activa) y cierres 015/016
+## Specs activas 014/017 y cierres 015/016
 - 014: precios móviles, tope $300 y logo; falta validación visual del dueño.
 - 015/016 cerradas: la IM.14 imprime por RawBT (SPP); BLE oculto, “Impresora lista (RawBT)”,
   acentos cp858, contador limpio, “Limpiar pendientes” y `/admin/*` sin clave; riesgo en
   `docs/seguridad.md`.
+- 017: catálogo de 35 productos con lista del dueño; Salsas $60/kg, papas por kilo, Mole único,
+  empanadas de rajas; 23 imágenes y 12 respaldos; prompts en `specs/017-catalogo-precios/prompts.md`;
+  Supabase/API actualizados; falta validar y generar imágenes.
 
 ## Próximos pasos
-1. Validar 014 en celular y cerrar el spec.
+1. Validar 014 y 017 en celular; generar las imágenes de los 12 productos nuevos.
 2. Verificación de campo: respaldo/restauración y anulación en la tablet.
-3. Publicar precios reales cuando el dueño los defina; 010 solo con segunda caja.
+3. 010 multidispositivo solo con segunda caja.

@@ -21,10 +21,21 @@
     "HUEVO": "huevo",
     "PAPAS-FRANCESA": "papas-francesa",
     "PAPAS-GAJO": "papas-gajo",
-    "MOLE-DULCE": "mole-dulce",
-    "MOLE-POBLANO": "mole-poblano",
-    "MOLE-RANCHERO": "mole-ranchero",
+    "MOLE": "mole",
     "DEDOS-QUESO": "dedos-queso"
   },
-  "fallbacks": []
+  "fallbacks": [
+    "ALITAS-ADOBADAS",
+    "BONELESS",
+    "BROCHETAS",
+    "CHORIZO-POLLO",
+    "MEDALLONES",
+    "MILANESA-MUSLO",
+    "PACHOLITAS",
+    "PASTOR",
+    "PIERNITAS-ADOBADAS",
+    "POLLO-EMPANIZADO",
+    "POLLO-SIN-MENUDENCIA",
+    "SALSAS"
+  ]
 }

@@ -1,21 +1,62 @@
 {
-  "updated_at": "2026-11-25T08:36:49Z",
+  "updated_at": "2026-12-16T18:00:00Z",
   "categories": [
-    { "id": "cat-pollo", "name": "Pollo crudo", "sort_order": 1 },
-    { "id": "cat-congelados", "name": "Congelados", "sort_order": 2 },
-    { "id": "cat-moles", "name": "Moles", "sort_order": 3 },
-    { "id": "cat-preparados", "name": "Preparados", "sort_order": 4 },
-    { "id": "cat-complementos", "name": "Complementos", "sort_order": 5 }
+    {
+      "id": "cat-pollo",
+      "name": "Pollo crudo",
+      "sort_order": 1
+    },
+    {
+      "id": "cat-congelados",
+      "name": "Congelados",
+      "sort_order": 2
+    },
+    {
+      "id": "cat-moles",
+      "name": "Moles",
+      "sort_order": 3
+    },
+    {
+      "id": "cat-preparados",
+      "name": "Preparados",
+      "sort_order": 4
+    },
+    {
+      "id": "cat-complementos",
+      "name": "Complementos",
+      "sort_order": 5
+    }
   ],
   "products": [
     {
       "id": "prd-pollo-entero",
       "sku": "POLLO-ENTERO",
-      "name": "Pollo entero",
+      "name": "Pollo completo con menudencia",
       "category_id": "cat-pollo",
       "unit": "kg",
       "active": true,
-      "prices": [{ "tier": "lista", "price": "100.00", "is_default": true }]
+      "prices": [
+        {
+          "tier": "lista",
+          "price": "79.00",
+          "is_default": true
+        }
+      ]
+    },
+    {
+      "id": "prd-pollo-sin-menudencia",
+      "sku": "POLLO-SIN-MENUDENCIA",
+      "name": "Pollo completo sin menudencia",
+      "category_id": "cat-pollo",
+      "unit": "kg",
+      "active": true,
+      "prices": [
+        {
+          "tier": "lista",
+          "price": "89.00",
+          "is_default": true
+        }
+      ]
     },
     {
       "id": "prd-pierna-muslo",
@@ -25,36 +66,62 @@
       "unit": "kg",
       "active": true,
       "prices": [
-        { "tier": "lista", "price": "49.50", "is_default": true },
-        { "tier": "promocion", "price": "45.00", "is_default": false }
+        {
+          "tier": "lista",
+          "price": "49.50",
+          "is_default": true
+        },
+        {
+          "tier": "promocion",
+          "price": "45.00",
+          "is_default": false
+        }
       ]
     },
     {
       "id": "prd-alitas",
       "sku": "ALITAS",
-      "name": "Alitas",
+      "name": "Alitas naturales",
       "category_id": "cat-pollo",
       "unit": "kg",
       "active": true,
-      "prices": [{ "tier": "lista", "price": "100.00", "is_default": true }]
+      "prices": [
+        {
+          "tier": "lista",
+          "price": "88.00",
+          "is_default": true
+        }
+      ]
     },
     {
       "id": "prd-pechuga",
       "sku": "PECHUGA",
-      "name": "Pechuga",
+      "name": "Pechuga con hueso",
       "category_id": "cat-pollo",
       "unit": "kg",
       "active": true,
-      "prices": [{ "tier": "lista", "price": "100.00", "is_default": true }]
+      "prices": [
+        {
+          "tier": "lista",
+          "price": "129.00",
+          "is_default": true
+        }
+      ]
     },
     {
       "id": "prd-milanesa",
       "sku": "MILANESA",
-      "name": "Milanesa",
+      "name": "Milanesa de pechuga",
       "category_id": "cat-pollo",
       "unit": "kg",
       "active": true,
-      "prices": [{ "tier": "lista", "price": "100.00", "is_default": true }]
+      "prices": [
+        {
+          "tier": "lista",
+          "price": "180.00",
+          "is_default": true
+        }
+      ]
     },
     {
       "id": "prd-patitas",
@@ -63,16 +130,28 @@
       "category_id": "cat-pollo",
       "unit": "kg",
       "active": true,
-      "prices": [{ "tier": "lista", "price": "100.00", "is_default": true }]
+      "prices": [
+        {
+          "tier": "lista",
+          "price": "100.00",
+          "is_default": true
+        }
+      ]
     },
     {
       "id": "prd-menudencias",
       "sku": "MENUDENCIAS",
-      "name": "Menudencias",
+      "name": "Menudencia surtida",
       "category_id": "cat-pollo",
       "unit": "kg",
       "active": true,
-      "prices": [{ "tier": "lista", "price": "100.00", "is_default": true }]
+      "prices": [
+        {
+          "tier": "lista",
+          "price": "35.00",
+          "is_default": true
+        }
+      ]
     },
     {
       "id": "prd-nuggets",
@@ -81,7 +160,13 @@
       "category_id": "cat-congelados",
       "unit": "piece",
       "active": true,
-      "prices": [{ "tier": "lista", "price": "100.00", "is_default": true }]
+      "prices": [
+        {
+          "tier": "lista",
+          "price": "100.00",
+          "is_default": true
+        }
+      ]
     },
     {
       "id": "prd-pollo-kfc",
@@ -90,7 +175,28 @@
       "category_id": "cat-congelados",
       "unit": "piece",
       "active": true,
-      "prices": [{ "tier": "lista", "price": "100.00", "is_default": true }]
+      "prices": [
+        {
+          "tier": "lista",
+          "price": "100.00",
+          "is_default": true
+        }
+      ]
+    },
+    {
+      "id": "prd-salsas",
+      "sku": "SALSAS",
+      "name": "Salsas",
+      "category_id": "cat-congelados",
+      "unit": "kg",
+      "active": true,
+      "prices": [
+        {
+          "tier": "lista",
+          "price": "60.00",
+          "is_default": true
+        }
+      ]
     },
     {
       "id": "prd-carne-hamburguesa",
@@ -99,7 +205,13 @@
       "category_id": "cat-preparados",
       "unit": "kg",
       "active": true,
-      "prices": [{ "tier": "lista", "price": "139.00", "is_default": true }]
+      "prices": [
+        {
+          "tier": "lista",
+          "price": "139.00",
+          "is_default": true
+        }
+      ]
     },
     {
       "id": "prd-albondigas",
@@ -108,16 +220,28 @@
       "category_id": "cat-preparados",
       "unit": "kg",
       "active": true,
-      "prices": [{ "tier": "lista", "price": "139.00", "is_default": true }]
+      "prices": [
+        {
+          "tier": "lista",
+          "price": "150.00",
+          "is_default": true
+        }
+      ]
     },
     {
       "id": "prd-empanada-pollo",
       "sku": "EMPANADA-POLLO",
-      "name": "Empanadas de pollo",
+      "name": "Empanadas de rajas",
       "category_id": "cat-preparados",
       "unit": "kg",
       "active": true,
-      "prices": [{ "tier": "lista", "price": "169.00", "is_default": true }]
+      "prices": [
+        {
+          "tier": "lista",
+          "price": "169.00",
+          "is_default": true
+        }
+      ]
     },
     {
       "id": "prd-empanada-jamon",
@@ -126,7 +250,13 @@
       "category_id": "cat-preparados",
       "unit": "kg",
       "active": true,
-      "prices": [{ "tier": "lista", "price": "169.00", "is_default": true }]
+      "prices": [
+        {
+          "tier": "lista",
+          "price": "169.00",
+          "is_default": true
+        }
+      ]
     },
     {
       "id": "prd-empanada-champinon",
@@ -135,7 +265,13 @@
       "category_id": "cat-preparados",
       "unit": "kg",
       "active": true,
-      "prices": [{ "tier": "lista", "price": "169.00", "is_default": true }]
+      "prices": [
+        {
+          "tier": "lista",
+          "price": "169.00",
+          "is_default": true
+        }
+      ]
     },
     {
       "id": "prd-teppanyaki",
@@ -144,16 +280,28 @@
       "category_id": "cat-preparados",
       "unit": "kg",
       "active": true,
-      "prices": [{ "tier": "lista", "price": "139.00", "is_default": true }]
+      "prices": [
+        {
+          "tier": "lista",
+          "price": "150.00",
+          "is_default": true
+        }
+      ]
     },
     {
       "id": "prd-jardinera",
       "sku": "JARDINERA",
-      "name": "A la jardinera",
+      "name": "Jardinera",
       "category_id": "cat-preparados",
       "unit": "kg",
       "active": true,
-      "prices": [{ "tier": "lista", "price": "139.00", "is_default": true }]
+      "prices": [
+        {
+          "tier": "lista",
+          "price": "190.00",
+          "is_default": true
+        }
+      ]
     },
     {
       "id": "prd-poblano",
@@ -162,7 +310,13 @@
       "category_id": "cat-preparados",
       "unit": "kg",
       "active": true,
-      "prices": [{ "tier": "lista", "price": "139.00", "is_default": true }]
+      "prices": [
+        {
+          "tier": "lista",
+          "price": "139.00",
+          "is_default": true
+        }
+      ]
     },
     {
       "id": "prd-adobado",
@@ -171,7 +325,163 @@
       "category_id": "cat-preparados",
       "unit": "kg",
       "active": true,
-      "prices": [{ "tier": "lista", "price": "139.00", "is_default": true }]
+      "prices": [
+        {
+          "tier": "lista",
+          "price": "139.00",
+          "is_default": true
+        }
+      ]
+    },
+    {
+      "id": "prd-brochetas",
+      "sku": "BROCHETAS",
+      "name": "Brochetas",
+      "category_id": "cat-preparados",
+      "unit": "kg",
+      "active": true,
+      "prices": [
+        {
+          "tier": "lista",
+          "price": "190.00",
+          "is_default": true
+        }
+      ]
+    },
+    {
+      "id": "prd-pastor",
+      "sku": "PASTOR",
+      "name": "Pastor",
+      "category_id": "cat-preparados",
+      "unit": "kg",
+      "active": true,
+      "prices": [
+        {
+          "tier": "lista",
+          "price": "150.00",
+          "is_default": true
+        }
+      ]
+    },
+    {
+      "id": "prd-pollo-empanizado",
+      "sku": "POLLO-EMPANIZADO",
+      "name": "Pollo empanizado (pechuga)",
+      "category_id": "cat-preparados",
+      "unit": "kg",
+      "active": true,
+      "prices": [
+        {
+          "tier": "lista",
+          "price": "190.00",
+          "is_default": true
+        }
+      ]
+    },
+    {
+      "id": "prd-boneless",
+      "sku": "BONELESS",
+      "name": "Boneless",
+      "category_id": "cat-preparados",
+      "unit": "kg",
+      "active": true,
+      "prices": [
+        {
+          "tier": "lista",
+          "price": "190.00",
+          "is_default": true
+        }
+      ]
+    },
+    {
+      "id": "prd-medallones",
+      "sku": "MEDALLONES",
+      "name": "Medallones",
+      "category_id": "cat-preparados",
+      "unit": "kg",
+      "active": true,
+      "prices": [
+        {
+          "tier": "lista",
+          "price": "150.00",
+          "is_default": true
+        }
+      ]
+    },
+    {
+      "id": "prd-pacholitas",
+      "sku": "PACHOLITAS",
+      "name": "Pacholitas",
+      "category_id": "cat-preparados",
+      "unit": "kg",
+      "active": true,
+      "prices": [
+        {
+          "tier": "lista",
+          "price": "150.00",
+          "is_default": true
+        }
+      ]
+    },
+    {
+      "id": "prd-milanesa-muslo",
+      "sku": "MILANESA-MUSLO",
+      "name": "Milanesa de muslo",
+      "category_id": "cat-preparados",
+      "unit": "kg",
+      "active": true,
+      "prices": [
+        {
+          "tier": "lista",
+          "price": "150.00",
+          "is_default": true
+        }
+      ]
+    },
+    {
+      "id": "prd-piernitas-adobadas",
+      "sku": "PIERNITAS-ADOBADAS",
+      "name": "Piernitas adobadas",
+      "category_id": "cat-preparados",
+      "unit": "kg",
+      "active": true,
+      "prices": [
+        {
+          "tier": "lista",
+          "price": "89.00",
+          "is_default": true
+        }
+      ]
+    },
+    {
+      "id": "prd-alitas-adobadas",
+      "sku": "ALITAS-ADOBADAS",
+      "name": "Alitas adobadas",
+      "category_id": "cat-preparados",
+      "unit": "kg",
+      "active": true,
+      "prices": [
+        {
+          "tier": "lista",
+          "price": "98.00",
+          "is_default": true
+        }
+      ]
+    },
+    {
+      "id": "prd-chorizo-pollo",
+      "sku": "CHORIZO-POLLO",
+      "name": "Chorizo de pollo",
+      "category_id": "cat-preparados",
+      "unit": "kg",
+      "active": true,
+      "prices": [
+        {
+          "tier": "lista",
+          "price": "98.00",
+          "is_default": true
+        }
+      ]
     },
     {
       "id": "prd-huevo",
@@ -180,52 +490,58 @@
       "category_id": "cat-complementos",
       "unit": "kg",
       "active": true,
-      "prices": [{ "tier": "lista", "price": "32.00", "is_default": true }]
+      "prices": [
+        {
+          "tier": "lista",
+          "price": "32.00",
+          "is_default": true
+        }
+      ]
     },
     {
       "id": "prd-papas-francesa",
       "sku": "PAPAS-FRANCESA",
       "name": "Papas a la francesa",
       "category_id": "cat-complementos",
-      "unit": "piece",
+      "unit": "kg",
       "active": true,
-      "prices": [{ "tier": "lista", "price": "100.00", "is_default": true }]
+      "prices": [
+        {
+          "tier": "lista",
+          "price": "70.00",
+          "is_default": true
+        }
+      ]
     },
     {
       "id": "prd-papas-gajo",
       "sku": "PAPAS-GAJO",
       "name": "Papas gajo",
       "category_id": "cat-complementos",
-      "unit": "piece",
+      "unit": "kg",
       "active": true,
-      "prices": [{ "tier": "lista", "price": "100.00", "is_default": true }]
+      "prices": [
+        {
+          "tier": "lista",
+          "price": "85.00",
+          "is_default": true
+        }
+      ]
     },
     {
-      "id": "prd-mole-dulce",
-      "sku": "MOLE-DULCE",
-      "name": "Mole dulce",
+      "id": "prd-mole",
+      "sku": "MOLE",
+      "name": "Mole",
       "category_id": "cat-complementos",
       "unit": "kg",
       "active": true,
-      "prices": [{ "tier": "lista", "price": "100.00", "is_default": true }]
-    },
-    {
-      "id": "prd-mole-poblano",
-      "sku": "MOLE-POBLANO",
-      "name": "Mole poblano",
-      "category_id": "cat-complementos",
-      "unit": "kg",
-      "active": true,
-      "prices": [{ "tier": "lista", "price": "100.00", "is_default": true }]
-    },
-    {
-      "id": "prd-mole-ranchero",
-      "sku": "MOLE-RANCHERO",
-      "name": "Mole ranchero",
-      "category_id": "cat-complementos",
-      "unit": "kg",
-      "active": true,
-      "prices": [{ "tier": "lista", "price": "100.00", "is_default": true }]
+      "prices": [
+        {
+          "tier": "lista",
+          "price": "100.00",
+          "is_default": true
+        }
+      ]
     },
     {
       "id": "prd-dedos-queso",
@@ -234,7 +550,13 @@
       "category_id": "cat-complementos",
       "unit": "piece",
       "active": true,
-      "prices": [{ "tier": "lista", "price": "100.00", "is_default": true }]
+      "prices": [
+        {
+          "tier": "lista",
+          "price": "100.00",
+          "is_default": true
+        }
+      ]
     }
   ]
 }
