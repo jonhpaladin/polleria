@@ -70,6 +70,29 @@ describe("ProductSheet", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it("permite escribir un peso como 1.050 y lo agrega en gramos", () => {
+    const { onAdd } = renderSheet();
+
+    fireEvent.change(screen.getByRole("textbox", { name: "Peso en kilos" }), {
+      target: { value: "1.050" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Agregar" }));
+
+    expect(onAdd).toHaveBeenCalledWith({ priceSource: "lista", grams: 1050 });
+  });
+
+  it("no agrega si el peso escrito no es válido", () => {
+    const { onAdd } = renderSheet();
+    const input = screen.getByRole("textbox", { name: "Peso en kilos" });
+
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: "2.1000" } });
+
+    expect(screen.getByRole("button", { name: "Agregar" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Agregar" }));
+    expect(onAdd).not.toHaveBeenCalled();
+  });
+
   it("agrega varias piezas con mayoreo", () => {
     const { onAdd } = renderSheet({
       product: combo,

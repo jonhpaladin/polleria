@@ -39,6 +39,7 @@ export function ProductSheet({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [priceSource, setPriceSource] = useState<DailyPriceSource>("lista");
   const [grams, setGrams] = useState<Grams>(() => assertGrams(1000));
+  const [weightValid, setWeightValid] = useState(true);
   const [quantity, setQuantity] = useState(1);
   const [addError, setAddError] = useState<string | null>(null);
 
@@ -82,7 +83,11 @@ export function ProductSheet({
           quantity: effectiveQuantity,
           grams: product.unit === "kg" ? grams : null,
         });
-  const canAdd = canSell && dailyPrice !== undefined && unitPriceCents !== null;
+  const canAdd =
+    canSell &&
+    dailyPrice !== undefined &&
+    unitPriceCents !== null &&
+    (product.unit === "piece" || weightValid);
 
   function addToCart() {
     if (!canAdd) return;
@@ -157,7 +162,11 @@ export function ProductSheet({
             {product.unit === "kg" ? "Peso" : "Cantidad"}
           </p>
           {product.unit === "kg" ? (
-            <WeightControls grams={grams} onChange={setGrams} />
+            <WeightControls
+              grams={grams}
+              onChange={setGrams}
+              onValidityChange={setWeightValid}
+            />
           ) : (
             <div className="flex items-center gap-3">
               <button

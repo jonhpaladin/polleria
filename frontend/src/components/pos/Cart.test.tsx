@@ -92,7 +92,22 @@ describe("Cart", () => {
     renderCart();
 
     expect(screen.getAllByText("$75.00")).toHaveLength(2);
-    expect(screen.getAllByText("0.500 kg")).toHaveLength(2);
+    expect(screen.getByRole("textbox", { name: "Peso en kilos" })).toHaveValue("0.500");
+    expect(screen.getByRole("button", { name: "0.500 kg" })).toBeInTheDocument();
+  });
+
+  it("permite escribir el peso directamente en el carrito", () => {
+    const { onAction } = renderCart();
+
+    fireEvent.change(screen.getByRole("textbox", { name: "Peso en kilos" }), {
+      target: { value: "2.100" },
+    });
+
+    expect(onAction).toHaveBeenCalledWith({
+      type: "setWeight",
+      lineId: "line-1",
+      grams: 2100,
+    });
   });
 
   it("envía el ajuste de peso y el cambio de precio", () => {
