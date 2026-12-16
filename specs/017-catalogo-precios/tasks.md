@@ -35,6 +35,12 @@
   Actualizar `specs/README.md` y `MEMORY.md` con el catálogo y la spec nuevos.
   Hecho cuando el estado de la spec y los conteos quedan registrados.
 
+- [x] **T-017-07 · Agrandar el nombre de la tarjeta**
+  Subir solo el nombre a `text-lg`/`sm:text-xl`, sin tocar el tamaño de la tarjeta ni los demás
+  textos; cubrirlo con test.
+  Hecho cuando el test fija las clases del nombre y conserva categoría/precio.
+  RF: RF-017-13
+
 - [ ] **T-017-06 · Validar con el dueño**
   Revisar en el celular los 35 productos, precios y el catálogo de la PWA; generar las
   imágenes con los prompts y reintegrarlas al set.

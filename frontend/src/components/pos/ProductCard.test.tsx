@@ -71,7 +71,19 @@ describe("ProductCard", () => {
 
     render(<ProductCard product={product} categoryName="Pollo" />);
 
-    expect(screen.getByText("Pierna y muslo con piel bien dorada")).toHaveClass("line-clamp-2");
+    expect(screen.getByText("Pierna y muslo con piel bien dorada")).toHaveClass(
+      "line-clamp-2",
+      "text-lg",
+      "sm:text-xl",
+    );
+  });
+
+  it("agranda solo el nombre y conserva los demás textos", () => {
+    render(<ProductCard product={productBySku("PIERNA-MUSLO")} categoryName="Pollo" />);
+
+    expect(screen.getByText("Pierna y muslo")).toHaveClass("text-lg", "sm:text-xl");
+    expect(screen.getByText("Pollo").parentElement).toHaveClass("text-[0.65rem]", "sm:text-xs");
+    expect(screen.getByText("$150.00")).toHaveClass("text-xl", "sm:text-2xl");
   });
 
   it("muestra la imagen del producto como decorativa", () => {

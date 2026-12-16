@@ -70,7 +70,7 @@ export function ProductCard({
 
       <div className="relative space-y-1">
         <h3
-          className={`line-clamp-2 text-base font-bold leading-tight sm:text-lg ${
+          className={`line-clamp-2 text-lg font-bold leading-tight sm:text-xl ${
             showImage ? "text-white" : "text-stone-900"
           }`}
         >

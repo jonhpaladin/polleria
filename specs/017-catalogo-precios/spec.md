@@ -46,6 +46,8 @@ propio snapshot.
   sin imágenes faltantes no declaradas.
 - **RF-017-12**: LA BASE de Supabase recibe la semilla actualizada y `GET /catalog` devuelve
   los productos activos con sus precios nuevos.
+- **RF-017-13**: EL NOMBRE de cada tarjeta de producto usa un tamaño mayor (`text-lg` en móvil,
+  `sm:text-xl`); el tamaño de la tarjeta, la categoría, la unidad y los precios no cambian.
 
 ## Catálogo resultante (35 productos activos)
 
