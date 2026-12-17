@@ -252,7 +252,7 @@ documentado en `docs/seguridad.md`.
 
 ## 017 — Catálogo y precios actualizados
 
-**Estado**: activa (2026-12-16); semilla, Supabase y API actualizados, faltan imágenes y
+**Estado**: activa (2026-12-17); semilla, Supabase, API e imágenes actualizados, falta
 validación del dueño.
 
 **Objetivo**: agregar los productos de la lista de precios del dueño, actualizar precios y
@@ -260,8 +260,8 @@ unidades, unificar los moles en un solo «Mole», cambiar empanadas de pollo por
 rajas y dejar prompts para las imágenes nuevas.
 
 **Decisiones**: 35 productos activos; Salsas por kilo a $60; papas por kilo ($70 y $85); Mole
-único en Complementos a $100/kg; los productos no listados se conservan; 23 imágenes existentes
-y 12 respaldos de inicial; los tickets históricos no se tocan.
+único en Complementos a $100/kg; los productos no listados se conservan; 35 imágenes WebP
+integradas y 0 respaldos; los tickets históricos no se tocan.
 
 ## 018 — Hotfix de peso editable y dirección del ticket
 

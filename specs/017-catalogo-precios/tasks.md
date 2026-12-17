@@ -41,8 +41,13 @@
   Hecho cuando el test fija las clases del nombre y conserva categoría/precio.
   RF: RF-017-13
 
+- [x] **T-017-08 · Integrar las 12 imágenes nuevas**
+  Convertir las imágenes entregadas por el dueño a WebP 512×512 de máximo 60 KB, asociarlas
+  a su SKU y quitarlas de `fallbacks`.
+  Hecho cuando `images:check` reporta 35 con imagen, 0 respaldos y menos de 2 MB.
+  RF: RF-017-10, 11
+
 - [ ] **T-017-06 · Validar con el dueño**
-  Revisar en el celular los 35 productos, precios y el catálogo de la PWA; generar las
-  imágenes con los prompts y reintegrarlas al set.
+  Revisar en el celular los 35 productos, precios y las imágenes del catálogo de la PWA.
   Hecho cuando el dueño confirma el catálogo y las imágenes.
   RF: RF-017-01…11

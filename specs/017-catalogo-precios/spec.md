@@ -1,6 +1,6 @@
 # Spec 017 — Catálogo y precios actualizados
 
-- Estado: activa (2026-12-16); implementada y publicada, falta validación del dueño y generar imágenes
+- Estado: activa (2026-12-17); implementada y publicada, falta validación del dueño
 - Spec activa: sí
 - Depende de: 003, 007 y 008
 - Fecha: 2026-12-16
@@ -39,11 +39,11 @@ propio snapshot.
   históricos conservan su snapshot y el outbox no cambia.
 - **RF-017-09**: `seed:sync` y `seed:check` mantienen sincronizadas la semilla del backend y la
   copia del frontend.
-- **RF-017-10**: LAS IMÁGENES existentes se conservan para los SKU que siguen activos; los
-  productos nuevos usan el respaldo de inicial mientras el dueño genera su imagen. Cada
-  producto nuevo o con imagen a reemplazar tiene un prompt en `prompts.md`.
-- **RF-017-11**: EL DIARIO DE IMÁGENES acepta los respaldos declarados y `images:check` pasa
-  sin imágenes faltantes no declaradas.
+- **RF-017-10**: LAS 12 IMÁGENES nuevas se integran como WebP 512×512 de máximo 60 KB y se
+  asocian a su SKU; las 23 imágenes existentes se conservan. Los prompts quedan en
+  `prompts.md` para futuras imágenes o reemplazos.
+- **RF-017-11**: `images:check` exige los 35 productos activos con imagen (0 respaldos) y un
+  set de imágenes de máximo 2 MB.
 - **RF-017-12**: LA BASE de Supabase recibe la semilla actualizada y `GET /catalog` devuelve
   los productos activos con sus precios nuevos.
 - **RF-017-13**: EL NOMBRE de cada tarjeta de producto usa un tamaño mayor (`text-lg` en móvil,
@@ -135,4 +135,5 @@ propio snapshot.
 3. `npm run seed:sync`, `seed:check`, `images:check`, tests, lint, typecheck, build y ruff
    pasan. ✅
 4. La base de Supabase y `GET /catalog` reflejan el catálogo actualizado. ✅
-5. Existe un prompt por cada producto nuevo y por las imágenes a reemplazar. ✅
+5. Las 35 imágenes están integradas y los prompts de `prompts.md` quedan disponibles para
+   futuras imágenes o reemplazos. ✅

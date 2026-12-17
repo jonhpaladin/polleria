@@ -4,7 +4,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 ## Estado actual (2026-12-16)
 - Specs 001…013 cerradas; 014, 017 y 018 activas; 015 y 016 cerradas (2026-12-15); 010 condicional.
 - 009 cerrada: impresión 58 mm con fallback `window.print()`; en campo se usa RawBT/SPP.
-- 003/017: 23 WebP 512×512 precacheadas y 12 respaldos para 35 productos activos; 0.99 MB; sin bebidas.
+- 003/017: 35 WebP 512×512 precacheadas para 35 productos activos; 1.64 MB; 0 respaldos; sin bebidas.
 - 013 validada por el dueño: historial local por rango, búsqueda por folio y CSV con anuladas.
 - 008: administración de precios, clave del local y RLS desplegadas; `DEVICE_KEY` en Render; `ADMIN_KEY` eliminada por 016.
 - Catálogo real con 35 productos activos y precios de la lista del dueño (2026-12-16); 20 inactivos.
@@ -40,11 +40,11 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
   acentos cp858, contador limpio, “Limpiar pendientes” y `/admin/*` sin clave; riesgo en
   `docs/seguridad.md`.
 - 017: catálogo de 35 productos con lista del dueño; Salsas $60/kg, papas por kilo, Mole único,
-  empanadas de rajas; 23 imágenes y 12 respaldos; prompts en `specs/017-catalogo-precios/prompts.md`;
-  Supabase/API actualizados; falta validar y generar imágenes.
+  empanadas de rajas; 35 imágenes integradas (0 respaldos); prompts en `specs/017-catalogo-precios/prompts.md`;
+  Supabase/API actualizados; falta validar.
 - 018: peso editable en kg (1–20 kg, gramos enteros, punto o coma) y dirección «Porvenir 275» en el ticket; falta validar en campo.
 
 ## Próximos pasos
-1. Validar 014, 017 y 018 en celular; generar las imágenes de los 12 productos nuevos.
+1. Validar 014, 017 y 018 en celular.
 2. Verificación de campo: respaldo/restauración y anulación en la tablet.
 3. 010 multidispositivo solo con segunda caja.

@@ -22,20 +22,19 @@
     "PAPAS-FRANCESA": "papas-francesa",
     "PAPAS-GAJO": "papas-gajo",
     "MOLE": "mole",
-    "DEDOS-QUESO": "dedos-queso"
+    "DEDOS-QUESO": "dedos-queso",
+    "POLLO-SIN-MENUDENCIA": "pollo-sin-menudencia",
+    "SALSAS": "salsas",
+    "BROCHETAS": "brochetas",
+    "PASTOR": "pastor",
+    "POLLO-EMPANIZADO": "pollo-empanizado",
+    "BONELESS": "boneless",
+    "MEDALLONES": "medallones",
+    "PACHOLITAS": "pacholitas",
+    "MILANESA-MUSLO": "milanesa-muslo",
+    "PIERNITAS-ADOBADAS": "piernitas-adobadas",
+    "ALITAS-ADOBADAS": "alitas-adobadas",
+    "CHORIZO-POLLO": "chorizo-pollo"
   },
-  "fallbacks": [
-    "ALITAS-ADOBADAS",
-    "BONELESS",
-    "BROCHETAS",
-    "CHORIZO-POLLO",
-    "MEDALLONES",
-    "MILANESA-MUSLO",
-    "PACHOLITAS",
-    "PASTOR",
-    "PIERNITAS-ADOBADAS",
-    "POLLO-EMPANIZADO",
-    "POLLO-SIN-MENUDENCIA",
-    "SALSAS"
-  ]
+  "fallbacks": []
 }
