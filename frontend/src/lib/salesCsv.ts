@@ -1,5 +1,5 @@
 import { centsToDecimal } from "@/lib/money";
-import type { LocalTicket } from "@/types/sale";
+import type { HistoryTicket, LocalTicket } from "@/types/sale";
 
 const HEADERS = [
   "folio",
@@ -31,7 +31,7 @@ function cell(value: string | number | null | undefined): string {
 }
 
 /** CSV con una fila por línea de ticket; las anuladas también se incluyen. */
-export function buildSalesCsv(tickets: readonly LocalTicket[]): string {
+export function buildSalesCsv(tickets: readonly (LocalTicket | HistoryTicket)[]): string {
   const rows: string[] = [HEADERS.map(cell).join(",")];
 
   for (const ticket of tickets) {

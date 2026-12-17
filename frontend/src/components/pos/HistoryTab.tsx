@@ -5,11 +5,13 @@ import { businessDate, APP_TIME_ZONE } from "@/lib/dailyPrices";
 import { formatCents } from "@/lib/money";
 import { PAYMENT_LABEL } from "@/lib/payment";
 import type { PolleriaDb } from "@/lib/db";
-import type { CartLine, LocalTicket } from "@/types/sale";
+import type { RemoteSalesResult } from "@/lib/salesHistoryApi";
+import type { CartLine, HistoryTicket, LocalTicket } from "@/types/sale";
 import { PrintTicketButton } from "@/components/printer/PrintTicketButton";
 
 interface HistoryTabProps {
   db?: PolleriaDb;
+  fetchRemote?: (from: string, to: string) => Promise<RemoteSalesResult>;
   onReprint?: (ticket: LocalTicket) => Promise<void>;
   onPrintWithSystem?: (ticket: LocalTicket) => Promise<void>;
   onRawBtPrint?: (ticket: LocalTicket) => Promise<void>;
@@ -42,17 +44,38 @@ function daysAgo(days: number): string {
   return businessDate(new Date(Date.now() - days * 24 * 60 * 60 * 1000));
 }
 
+function localTicketFromHistory(ticket: HistoryTicket): LocalTicket | null {
+  if (ticket.source !== "local" || ticket.localFolio === null) return null;
+  return {
+    schemaVersion: 1,
+    clientOrderUuid: ticket.clientOrderUuid,
+    localFolio: ticket.localFolio,
+    soldAtUtc: ticket.soldAtUtc,
+    businessDate: ticket.businessDate,
+    paymentMethod: ticket.paymentMethod,
+    lines: ticket.lines,
+    totalCents: ticket.totalCents,
+    status: ticket.status,
+    catalogUpdatedAt: ticket.catalogUpdatedAt ?? "",
+    voidedAtUtc: ticket.voidedAtUtc,
+    voidReason: ticket.voidReason,
+    voidPending: ticket.voidPending,
+    voidLastError: ticket.voidLastError,
+  };
+}
+
 function TicketDetail({
   ticket,
   onReprint,
   onPrintWithSystem,
   onRawBtPrint,
 }: {
-  ticket: LocalTicket;
+  ticket: HistoryTicket;
   onReprint?: (ticket: LocalTicket) => Promise<void>;
   onPrintWithSystem?: (ticket: LocalTicket) => Promise<void>;
   onRawBtPrint?: (ticket: LocalTicket) => Promise<void>;
 }) {
+  const localTicket = localTicketFromHistory(ticket);
   return (
     <div className="space-y-2 border-t border-stone-100 px-4 py-3">
       {ticket.status === "voided" ? (
@@ -87,10 +110,10 @@ function TicketDetail({
           ))}
         </ul>
       )}
-      {onReprint ? (
+      {localTicket && onReprint ? (
         <PrintTicketButton
-          ticket={ticket}
-          label={ticket.status === "voided" ? "Reimprimir anulado" : "Reimprimir"}
+          ticket={localTicket}
+          label={localTicket.status === "voided" ? "Reimprimir anulado" : "Reimprimir"}
           reason="reprint"
           onPrint={(item) => onReprint(item)}
           onSystemPrint={onPrintWithSystem}
@@ -102,9 +125,15 @@ function TicketDetail({
   );
 }
 
-/** Historial local por rango, con búsqueda por folio y exportación CSV. */
-export function HistoryTab({ db, onReprint, onPrintWithSystem, onRawBtPrint }: HistoryTabProps) {
-  const history = useHistory({ db });
+/** Historial local y remoto por rango, con búsqueda y exportación CSV. */
+export function HistoryTab({
+  db,
+  fetchRemote,
+  onReprint,
+  onPrintWithSystem,
+  onRawBtPrint,
+}: HistoryTabProps) {
+  const history = useHistory({ db, fetchRemote });
   const today = businessDate(new Date());
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -127,7 +156,8 @@ export function HistoryTab({ db, onReprint, onPrintWithSystem, onRawBtPrint }: H
           Historial de ventas
         </h2>
         <p className="text-sm text-stone-600">
-          Consulta los tickets guardados en esta tablet y descarga el detalle para el contador.
+          Consulta los tickets de este dispositivo y los ya sincronizados de otros equipos;
+          descarga el detalle para el contador.
         </p>
       </div>
 
@@ -178,13 +208,13 @@ export function HistoryTab({ db, onReprint, onPrintWithSystem, onRawBtPrint }: H
         </div>
 
         <label className="block text-sm font-semibold text-stone-700">
-          Buscar folio
+          Buscar folio o ID
           <input
             type="text"
-            inputMode="numeric"
+            inputMode="search"
             value={history.search}
             onChange={(event) => history.setSearch(event.target.value)}
-            placeholder="Ej. 12"
+            placeholder="Ej. 12 o a1b2c3d4"
             className="mt-1 h-12 w-full rounded-lg border border-stone-300 bg-white px-3 text-base"
           />
         </label>
@@ -192,7 +222,7 @@ export function HistoryTab({ db, onReprint, onPrintWithSystem, onRawBtPrint }: H
         <button
           type="button"
           onClick={() => void handleExport()}
-          disabled={history.loading}
+          disabled={history.loading || history.remoteLoading}
           className="min-h-12 w-full rounded-lg bg-brand-600 px-4 font-bold text-white disabled:opacity-60 sm:w-auto"
         >
           Exportar CSV ({history.tickets.length})
@@ -212,18 +242,34 @@ export function HistoryTab({ db, onReprint, onPrintWithSystem, onRawBtPrint }: H
         </p>
       ) : null}
 
+      {history.remoteError === "auth" ? (
+        <p role="alert" className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          Configura la clave del local para ver las ventas sincronizadas de otros equipos.
+        </p>
+      ) : history.remoteError === "unavailable" ? (
+        <p role="status" className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          No se pudieron consultar las ventas sincronizadas; se muestran las de este dispositivo.
+        </p>
+      ) : null}
+
+      {history.remoteLoading && history.tickets.length > 0 ? (
+        <p role="status" className="text-xs font-semibold text-stone-500">
+          Buscando ventas sincronizadas…
+        </p>
+      ) : null}
+
       {notice ? (
         <p role="status" className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">
           {notice}
         </p>
       ) : null}
 
-      {history.loading ? (
+      {history.loading || (history.remoteLoading && history.tickets.length === 0) ? (
         <p className="py-8 text-center text-stone-600">Leyendo historial…</p>
       ) : history.visible.length === 0 ? (
         <p className="py-8 text-center text-stone-600">
           {history.search
-            ? "Ningún ticket coincide con ese folio."
+            ? "Ningún ticket coincide con esa búsqueda."
             : "Sin ventas en el rango elegido."}
         </p>
       ) : (
@@ -234,7 +280,14 @@ export function HistoryTab({ db, onReprint, onPrintWithSystem, onRawBtPrint }: H
                 <summary className="flex min-h-12 cursor-pointer flex-wrap items-center justify-between gap-2 px-4 py-3">
                   <div className="min-w-0">
                     <p className="text-sm font-bold text-stone-900">
-                      Folio #{ticket.localFolio}
+                      {ticket.localFolio !== null
+                        ? `Folio #${ticket.localFolio}`
+                        : `Venta ${ticket.clientOrderUuid.slice(0, 8)}`}
+                      {ticket.source === "remote" ? (
+                        <span className="ml-2 rounded-full bg-stone-100 px-2 py-0.5 text-xs font-bold text-stone-600">
+                          Sincronizada
+                        </span>
+                      ) : null}
                       {ticket.status === "voided" ? (
                         <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-bold text-red-800">
                           Anulada

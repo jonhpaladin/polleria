@@ -5,10 +5,11 @@ import { createDb, type PolleriaDb } from "@/lib/db";
 import {
   filterTicketsByFolio,
   listTicketsBetween,
+  mergeHistoryTickets,
   summarizeTickets,
 } from "@/lib/historyRepository";
 import type { Cents } from "@/types/catalog";
-import type { LocalTicket } from "@/types/sale";
+import type { LocalTicket, RemoteSale } from "@/types/sale";
 
 const openDbs: PolleriaDb[] = [];
 let counter = 0;
@@ -80,6 +81,72 @@ describe("filterTicketsByFolio", () => {
     expect(filterTicketsByFolio(tickets, "")).toHaveLength(2);
     expect(filterTicketsByFolio(tickets, "2").map((item) => item.localFolio)).toEqual([12]);
     expect(filterTicketsByFolio(tickets, "1").map((item) => item.localFolio)).toEqual([1, 12]);
+  });
+});
+
+function remoteSale(overrides: Partial<RemoteSale> = {}): RemoteSale {
+  return {
+    client_order_uuid: "99999999-9999-4999-8999-999999999999",
+    sold_at_utc: "2026-11-22T20:00:00Z",
+    business_date: "2026-11-22",
+    payment_method: "cash",
+    total: "123.50",
+    status: "confirmed",
+    voided_at_utc: null,
+    void_reason: null,
+    received_at: "2026-11-22T20:01:00Z",
+    lines: [
+      {
+        line_id: "remote-line-1",
+        product_id: "prd-pierna",
+        sku: "PIERNA-MUSLO",
+        name: "Pierna y muslo",
+        category_name: "Pollo crudo",
+        unit: "kg",
+        quantity: 1,
+        grams: 1000,
+        price_source: "lista",
+        catalog_unit_price: "123.50",
+        unit_price: "123.50",
+        line_total: "123.50",
+      },
+    ],
+    ...overrides,
+  };
+}
+
+describe("mergeHistoryTickets", () => {
+  it("convierte ventas remotas a centavos y conserva el folio local si coincide", () => {
+    const local = ticket(
+      "99999999-9999-4999-8999-999999999999",
+      "2026-11-22",
+      7,
+      12350,
+    );
+    const merged = mergeHistoryTickets([local], [remoteSale()]);
+
+    expect(merged).toHaveLength(1);
+    expect(merged[0]).toMatchObject({
+      source: "local",
+      localFolio: 7,
+      totalCents: 12350,
+    });
+  });
+
+  it("agrega ventas de otros dispositivos ordenadas por hora", () => {
+    const merged = mergeHistoryTickets(
+      [ticket("11111111-1111-4111-8111-111111111111", "2026-11-22", 1, 5000)],
+      [remoteSale()],
+    );
+
+    expect(merged).toHaveLength(2);
+    expect(merged[0]).toMatchObject({
+      source: "remote",
+      localFolio: null,
+      clientOrderUuid: "99999999-9999-4999-8999-999999999999",
+      totalCents: 12350,
+      lines: [{ unitPriceCents: 12350 }],
+    });
   });
 });
 

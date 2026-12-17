@@ -5,15 +5,22 @@ import { getDb, type PolleriaDb } from "@/lib/db";
 import {
   filterTicketsByFolio,
   listTicketsBetween,
+  mergeHistoryTickets,
   summarizeTickets,
 } from "@/lib/historyRepository";
 import { buildSalesCsv, downloadSalesCsv, salesCsvFileName } from "@/lib/salesCsv";
-import type { LocalTicket } from "@/types/sale";
+import {
+  fetchRemoteSales,
+  type RemoteSalesError,
+  type RemoteSalesResult,
+} from "@/lib/salesHistoryApi";
+import type { HistoryTicket, LocalTicket, RemoteSale } from "@/types/sale";
 
 const VISIBLE_LIMIT = 500;
 
 export interface UseHistoryOptions {
   db?: PolleriaDb;
+  fetchRemote?: (from: string, to: string) => Promise<RemoteSalesResult>;
 }
 
 export interface UseHistoryResult {
@@ -23,38 +30,52 @@ export interface UseHistoryResult {
   setFrom: (value: string) => void;
   setTo: (value: string) => void;
   setSearch: (value: string) => void;
-  tickets: LocalTicket[];
-  visible: LocalTicket[];
+  tickets: HistoryTicket[];
+  visible: HistoryTicket[];
   summary: ReturnType<typeof summarizeTickets>;
   loading: boolean;
+  remoteLoading: boolean;
+  remoteError: RemoteSalesError | null;
   error: string | null;
   hasMore: boolean;
   exportCsv: () => Promise<boolean>;
   reload: () => void;
 }
 
+const emptyRemote: RemoteSalesResult = { sales: [], error: null };
+
 export function useHistory(options: UseHistoryOptions = {}): UseHistoryResult {
   const today = useMemo(() => businessDate(new Date()), []);
-  const [deps] = useState(() => ({ db: options.db ?? getDb() }));
+  const [deps] = useState(() => ({
+    db: options.db ?? getDb(),
+    fetchRemote:
+      options.fetchRemote ??
+      ((from: string, to: string): Promise<RemoteSalesResult> =>
+        fetchRemoteSales(from, to)),
+  }));
   const [from, setFrom] = useState(today);
   const [to, setTo] = useState(today);
   const [search, setSearch] = useState("");
-  const [tickets, setTickets] = useState<LocalTicket[]>([]);
+  const [localTickets, setLocalTickets] = useState<LocalTicket[]>([]);
+  const [remoteTickets, setRemoteTickets] = useState<RemoteSale[]>([]);
   const [loading, setLoading] = useState(true);
+  const [remoteLoading, setRemoteLoading] = useState(false);
+  const [remoteError, setRemoteError] = useState<RemoteSalesError | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
-  const requestRef = useRef(0);
+  const localRequest = useRef(0);
+  const remoteRequest = useRef(0);
 
-  const load = useCallback(async () => {
-    const request = ++requestRef.current;
+  const loadLocal = useCallback(async () => {
+    const request = ++localRequest.current;
     if (!from || !to) {
-      setTickets([]);
+      setLocalTickets([]);
       setError("Elige la fecha inicial y la final.");
       setLoading(false);
       return;
     }
     if (from > to) {
-      setTickets([]);
+      setLocalTickets([]);
       setError("La fecha inicial no puede ser mayor que la final.");
       setLoading(false);
       return;
@@ -64,23 +85,62 @@ export function useHistory(options: UseHistoryOptions = {}): UseHistoryResult {
     setError(null);
     try {
       const result = await listTicketsBetween(deps.db, from, to);
-      if (request !== requestRef.current) return;
-      setTickets(result);
+      if (request !== localRequest.current) return;
+      setLocalTickets(result);
     } catch (cause: unknown) {
-      if (request !== requestRef.current) return;
+      if (request !== localRequest.current) return;
       console.warn("HISTORY_LOAD_FAILED", cause);
-      setTickets([]);
+      setLocalTickets([]);
       setError("No se pudo leer el historial local. Vuelve a intentar.");
     } finally {
-      if (request === requestRef.current) setLoading(false);
+      if (request === localRequest.current) setLoading(false);
     }
   }, [deps.db, from, to]);
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => void load(), 0);
-    return () => window.clearTimeout(timer);
-  }, [load, reloadToken]);
+  const loadRemote = useCallback(async () => {
+    const request = ++remoteRequest.current;
+    if (!from || !to || from > to) {
+      setRemoteTickets(emptyRemote.sales);
+      setRemoteError(null);
+      setRemoteLoading(false);
+      return;
+    }
 
+    setRemoteLoading(true);
+    setRemoteError(null);
+    try {
+      const result = await deps.fetchRemote(from, to);
+      if (request !== remoteRequest.current) return;
+      setRemoteTickets(result.sales);
+      setRemoteError(result.error);
+    } catch (cause: unknown) {
+      if (request !== remoteRequest.current) return;
+      console.warn("REMOTE_HISTORY_LOAD_FAILED", cause);
+      setRemoteTickets(emptyRemote.sales);
+      setRemoteError("unavailable");
+    } finally {
+      if (request === remoteRequest.current) setRemoteLoading(false);
+    }
+  }, [deps, from, to]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void loadLocal();
+      void loadRemote();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [loadLocal, loadRemote, reloadToken]);
+
+  useEffect(() => {
+    const onOnline = () => void loadRemote();
+    window.addEventListener("online", onOnline);
+    return () => window.removeEventListener("online", onOnline);
+  }, [loadRemote]);
+
+  const tickets = useMemo(
+    () => mergeHistoryTickets(localTickets, remoteTickets),
+    [localTickets, remoteTickets],
+  );
   const filtered = useMemo(() => filterTicketsByFolio(tickets, search), [tickets, search]);
   const visible = useMemo(() => filtered.slice(0, VISIBLE_LIMIT), [filtered]);
   const summary = useMemo(() => summarizeTickets(tickets), [tickets]);
@@ -110,6 +170,8 @@ export function useHistory(options: UseHistoryOptions = {}): UseHistoryResult {
     visible,
     summary,
     loading,
+    remoteLoading,
+    remoteError,
     error,
     hasMore: filtered.length > VISIBLE_LIMIT,
     exportCsv,
