@@ -1,15 +1,35 @@
-"""Anulación de ventas sincronizadas."""
+"""Consulta y anulación de ventas sincronizadas."""
 
+from datetime import date
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.auth import require_device
 from app.repositories.sales import SqlSaleRepository
 from app.routers.sync import get_sale_repository
-from app.schemas.sales import VoidSaleIn, VoidSaleOut
+from app.schemas.sales import SaleHistoryOut, VoidSaleIn, VoidSaleOut
 
 router = APIRouter(tags=["ventas"])
+
+
+@router.get(
+    "/sales",
+    response_model=SaleHistoryOut,
+    dependencies=[Depends(require_device)],
+)
+async def list_sales(
+    from_date: Annotated[date, Query(alias="from")],
+    to_date: Annotated[date, Query(alias="to")],
+    repository: Annotated[SqlSaleRepository, Depends(get_sale_repository)],
+) -> SaleHistoryOut:
+    """Lista las ventas sincronizadas del rango para el historial remoto."""
+    if from_date > to_date:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "La fecha inicial no puede ser mayor que la final",
+        )
+    return SaleHistoryOut(sales=await repository.list_between(from_date, to_date))
 
 
 @router.post(

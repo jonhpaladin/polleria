@@ -15,6 +15,7 @@ from app.routers.sync import get_sale_repository
 from app.schemas.admin import AdminProductUpdateIn
 from app.schemas.catalog import CatalogOut, CategoryOut, PriceOut, ProductOut
 from app.schemas.reports import CategoryReportOut, DailyReportOut, ProductReportOut
+from app.schemas.sales import SaleLineOut, SaleOut
 from app.schemas.sync import SyncTicketIn
 
 
@@ -117,6 +118,47 @@ class FakeSaleRepository:
         if client_order_uuid not in self.voids:
             self.voids[client_order_uuid] = (reason, datetime.now(UTC))
         return self.voids[client_order_uuid][1]
+
+    async def list_between(
+        self, from_date: date, to_date: date, *, limit: int = 500
+    ) -> list[SaleOut]:
+        sales: list[SaleOut] = []
+        for key, (ticket, received_at) in self.sales.items():
+            if not from_date <= ticket.business_date <= to_date:
+                continue
+            void = self.voids.get(key)
+            sales.append(
+                SaleOut(
+                    client_order_uuid=key,
+                    sold_at_utc=ticket.sold_at_utc,
+                    business_date=ticket.business_date,
+                    payment_method=ticket.payment_method,
+                    total=ticket.total,
+                    status="voided" if void is not None else "confirmed",
+                    voided_at_utc=void[1] if void is not None else None,
+                    void_reason=void[0] if void is not None else None,
+                    received_at=received_at,
+                    lines=[
+                        SaleLineOut(
+                            line_id=line.line_id,
+                            product_id=line.product_id,
+                            sku=line.sku,
+                            name=line.name,
+                            category_name=line.category_name,
+                            unit=line.unit,
+                            quantity=line.quantity,
+                            grams=line.grams,
+                            price_source=line.price_source,
+                            catalog_unit_price=line.catalog_unit_price,
+                            unit_price=line.unit_price,
+                            line_total=line.line_total,
+                        )
+                        for line in ticket.lines
+                    ],
+                )
+            )
+        sales.sort(key=lambda sale: sale.sold_at_utc, reverse=True)
+        return sales[:limit]
 
 
 @pytest.fixture

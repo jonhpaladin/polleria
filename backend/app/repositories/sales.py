@@ -1,12 +1,17 @@
-"""Persistencia idempotente de las ventas sincronizadas."""
+"""Persistencia idempotente y consulta de las ventas sincronizadas."""
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
+from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.models.sale import Sale, SaleLine
+from app.schemas.sales import SaleLineOut, SaleOut
 from app.schemas.sync import SyncTicketIn
+
+_HISTORY_LIMIT = 500
 
 
 class SqlSaleRepository:
@@ -77,3 +82,53 @@ class SqlSaleRepository:
             sale.void_reason = reason
             await self._session.commit()
         return sale.voided_at_utc
+
+    async def list_between(
+        self,
+        from_date: date,
+        to_date: date,
+        *,
+        limit: int = _HISTORY_LIMIT,
+    ) -> list[SaleOut]:
+        """Ventas sincronizadas del rango inclusivo, más recientes primero."""
+        sales = (
+            await self._session.scalars(
+                select(Sale)
+                .where(Sale.business_date.between(from_date, to_date))
+                .options(selectinload(Sale.lines))
+                .order_by(Sale.sold_at_utc.desc())
+                .limit(limit)
+            )
+        ).all()
+        return [self._sale_out(sale) for sale in sales]
+
+    @staticmethod
+    def _sale_out(sale: Sale) -> SaleOut:
+        return SaleOut(
+            client_order_uuid=sale.client_order_uuid,
+            sold_at_utc=sale.sold_at_utc,
+            business_date=sale.business_date,
+            payment_method=sale.payment_method,  # type: ignore[arg-type]
+            total=sale.total,
+            status="voided" if sale.voided_at_utc is not None else "confirmed",
+            voided_at_utc=sale.voided_at_utc,
+            void_reason=sale.void_reason,
+            received_at=sale.received_at,
+            lines=[
+                SaleLineOut(
+                    line_id=line.line_id,
+                    product_id=line.product_id,
+                    sku=line.sku,
+                    name=line.name,
+                    category_name=line.category_name,
+                    unit=line.unit,  # type: ignore[arg-type]
+                    quantity=line.quantity,
+                    grams=line.grams,
+                    price_source=line.price_source,  # type: ignore[arg-type]
+                    catalog_unit_price=line.catalog_unit_price,
+                    unit_price=line.unit_price,
+                    line_total=line.line_total,
+                )
+                for line in sale.lines
+            ],
+        )
