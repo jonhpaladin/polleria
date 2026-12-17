@@ -23,10 +23,12 @@ sus dudas estén resueltas; aquí solo se fija el orden y el porqué.
 | 016 | `016-simplificar-admin` | RawBT como método principal y administración sin clave | 008, 015 | cerrada por ratificación del dueño (2026-12-15) |
 | 017 | `017-catalogo-precios` | Catálogo de 35 productos con precios, unidades y prompts actualizados | 003, 007, 008 | activa (2026-12-16); falta validación e imágenes |
 | 018 | `018-hotfix-peso-ticket` | Peso editable en kilos y dirección Porvenir 275 en el ticket | 002, 005, 007, 009, 017 | activa (2026-12-16); falta validación en campo |
+| 019 | `019-sucursales` | 3 sucursales con dispositivo fijo, precios y ventas aisladas | 004, 006, 008, 011, 013, 017 | planificada (2026-12-17); datos faltantes |
+| 020 | `020-historial-remoto` | Historial que consulta automáticamente ventas sincronizadas | 004, 008, 013, 017 | activa (2026-12-17); falta validación en campo |
 
 Orden de trabajo: **003 imágenes y 009 impresión cerradas (2026-11-26)**; **014 responsive, 017
-catálogo y 018 hotfix de peso/ticket en curso**; **015 y 016 cerradas (2026-12-15)**; 010
-multidispositivo queda condicional.
+catálogo, 018 hotfix de peso/ticket y 020 historial remoto en curso**; **015 y 016 cerradas
+(2026-12-15)**; 019 sucursales planificada; 010 multidispositivo queda condicional.
 
 ## 002 — Venta offline
 
@@ -262,6 +264,24 @@ rajas y dejar prompts para las imágenes nuevas.
 **Decisiones**: 35 productos activos; Salsas por kilo a $60; papas por kilo ($70 y $85); Mole
 único en Complementos a $100/kg; los productos no listados se conservan; 35 imágenes WebP
 integradas y 0 respaldos; los tickets históricos no se tocan.
+
+## 019 — Sucursales (planificada)
+
+**Estado**: planificada (2026-12-17); no implementar hasta terminar el historial remoto.
+
+**Objetivo**: 3 sucursales con el mismo nombre y dirección propia; un dispositivo fijo por
+sucursal, precios por sucursal, ventas e historial aislados por clave y ticket con la dirección
+de la sucursal. Faltan las direcciones de las sucursales 2 y 3 y confirmar el flujo de reemplazo.
+
+## 020 — Historial remoto automático
+
+**Estado**: activa (2026-12-17); implementada, pendiente de validación en la laptop.
+
+**Objetivo**: consultar `GET /sales` con la clave del local y fusionar las ventas sincronizadas
+de otros dispositivos con las locales del historial, sin descargar respaldos JSON.
+
+**Decisiones**: no cambia Dexie, outbox ni `/sync`; las ventas remotas se muestran por UUID corto
+(no tienen folio local en el backend), con etiqueta «Sincronizada» y sin reimpresión remota.
 
 ## 018 — Hotfix de peso editable y dirección del ticket
 
