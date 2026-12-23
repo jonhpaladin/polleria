@@ -25,6 +25,7 @@ sus dudas estén resueltas; aquí solo se fija el orden y el porqué.
 | 018 | `018-hotfix-peso-ticket` | Peso editable en kilos y dirección Porvenir 275 en el ticket | 002, 005, 007, 009, 017 | activa (2026-12-16); falta validación en campo |
 | 019 | `019-sucursales` | 3 sucursales con dispositivo fijo, precios y ventas aisladas | 004, 006, 008, 011, 013, 017 | planificada (2026-12-17); datos faltantes |
 | 020 | `020-historial-remoto` | Historial que consulta automáticamente ventas sincronizadas | 004, 008, 013, 017 | activa (2026-12-17); falta validación en campo |
+| 021 | `021-sincronizacion-automatica` | Hotfix de sync sin clave y registro automático de dispositivo | 004, 008, 019, 020 | activa (2026-12-23); fase A hecha, fase B pendiente |
 
 Orden de trabajo: **003 imágenes y 009 impresión cerradas (2026-11-26)**; **014 responsive, 017
 catálogo, 018 hotfix de peso/ticket y 020 historial remoto en curso**; **015 y 016 cerradas

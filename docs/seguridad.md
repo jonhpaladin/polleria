@@ -38,17 +38,20 @@ En Render → el servicio de la API → Environment, conserva:
 
 | Variable | Qué es | Cómo generarla |
 |---|---|---|
-| `DEVICE_KEY` | Clave del local para sincronizar y ver reportes | `python -c "import secrets; print(secrets.token_urlsafe(32))"` |
+| `DEVICE_KEY` | Clave del local para anulaciones (y compatibilidad temporal) | `python -c "import secrets; print(secrets.token_urlsafe(32))"` |
 
 - Guarda la clave en un gestor de contraseñas.
-- Con `DEVICE_KEY` configurada, `POST /sync` y `GET /reports/daily` exigen `X-Device-Key`.
-  Sin ella siguen abiertos (solo para despliegue gradual); en producción debe estar puesta.
+- **Hotfix temporal de la spec 021 (2026-12-23):** `POST /sync`, `GET /sales` y
+  `GET /reports/daily` aceptan peticiones sin clave mientras los dispositivos se actualizan;
+  `POST /sales/{uuid}/void` sigue exigiendo `X-Device-Key`. La fase B de 021 reemplaza esto por
+  registro automático de dispositivo y retira la apertura temporal después de respaldar la base
+  y confirmar que las ventas pendientes ya llegaron a Supabase.
 - **`ADMIN_KEY` ya no se usa** (decisión del dueño, spec 016): `/admin/*` quedó abierto para
   editar el catálogo desde el engrane sin clave. Cualquiera que conozca la URL de la API puede
   modificar precios; si se quiere volver a proteger, hay que restaurar `require_admin`, el
   encabezado `X-Admin-Key` y el formulario de clave.
-- En cada tablet, la primera sincronización pide la clave del local; se guarda solo en ese
-  dispositivo.
+- Durante el hotfix de 021 la sincronización ya no pide la clave; cuando se implemente la fase B
+  cada dispositivo obtendrá un token automático y el dueño podrá revocarlo.
 
 ## Pendiente 2 — Cuenta de Supabase
 
