@@ -8,10 +8,12 @@ ADMIN_HEADERS = {"X-Admin-Key": "admin-secreta"}
 DEVICE_HEADERS = {"X-Device-Key": "local-secreta"}
 
 
-def test_sync_requires_the_device_key_when_configured(secured_client: TestClient) -> None:
+def test_sync_is_open_without_the_device_key_during_hotfix(
+    secured_client: TestClient,
+) -> None:
     response = secured_client.post("/sync", json=ticket_payload())
 
-    assert response.status_code == 401
+    assert response.status_code == 201
 
 
 def test_sync_accepts_the_device_key(secured_client: TestClient) -> None:
@@ -20,18 +22,22 @@ def test_sync_accepts_the_device_key(secured_client: TestClient) -> None:
     assert response.status_code == 201
 
 
-def test_sync_rejects_a_wrong_device_key(secured_client: TestClient) -> None:
+def test_sync_ignores_an_unknown_device_key_during_hotfix(
+    secured_client: TestClient,
+) -> None:
     response = secured_client.post(
         "/sync", json=ticket_payload(), headers={"X-Device-Key": "otra"}
     )
 
-    assert response.status_code == 401
+    assert response.status_code == 201
 
 
-def test_reports_require_the_device_key(secured_client: TestClient) -> None:
+def test_reports_are_open_without_the_device_key_during_hotfix(
+    secured_client: TestClient,
+) -> None:
     response = secured_client.get("/reports/daily?business_date=2026-11-14")
 
-    assert response.status_code == 401
+    assert response.status_code == 200
 
 
 def test_reports_accept_the_device_key(secured_client: TestClient) -> None:

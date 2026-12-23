@@ -13,11 +13,7 @@ from app.schemas.sales import SaleHistoryOut, VoidSaleIn, VoidSaleOut
 router = APIRouter(tags=["ventas"])
 
 
-@router.get(
-    "/sales",
-    response_model=SaleHistoryOut,
-    dependencies=[Depends(require_device)],
-)
+@router.get("/sales", response_model=SaleHistoryOut)
 async def list_sales(
     from_date: Annotated[date, Query(alias="from")],
     to_date: Annotated[date, Query(alias="to")],

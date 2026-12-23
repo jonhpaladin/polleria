@@ -20,12 +20,14 @@ def history(
     )
 
 
-def test_sales_history_requires_the_device_key(secured_client: TestClient) -> None:
+def test_sales_history_is_open_without_the_device_key_during_hotfix(
+    secured_client: TestClient,
+) -> None:
     response = secured_client.get(
         "/sales", params={"from": "2026-11-14", "to": "2026-11-14"}
     )
 
-    assert response.status_code == 401
+    assert response.status_code == 200
 
 
 def test_sales_history_returns_synced_sales_with_decimals(

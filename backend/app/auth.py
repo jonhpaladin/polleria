@@ -1,8 +1,10 @@
-"""Clave del local para sincronización y reportes.
+"""Clave del local para operaciones protegidas.
 
 La administración del catálogo quedó sin clave por decisión del dueño (spec 016).
-La clave del local se exige en cuanto `DEVICE_KEY` está configurada, para permitir
-un despliegue gradual sin romper la sincronización existente.
+Por el hotfix temporal de la spec 021, `/sync`, `/sales` y `/reports/daily` aceptan
+peticiones sin clave mientras los dispositivos se actualizan; la anulación
+`POST /sales/{uuid}/void` sigue protegida con `DEVICE_KEY`. La fase B de 021
+reemplazará esta protección manual por un registro automático de dispositivo.
 """
 
 import hmac
