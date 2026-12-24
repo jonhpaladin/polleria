@@ -8,6 +8,7 @@ import type { PolleriaDb } from "@/lib/db";
 import type { RemoteSalesResult } from "@/lib/salesHistoryApi";
 import type { CartLine, HistoryTicket, LocalTicket } from "@/types/sale";
 import { PrintTicketButton } from "@/components/printer/PrintTicketButton";
+import { SalesByDayChart } from "@/components/pos/SalesByDayChart";
 
 interface HistoryTabProps {
   db?: PolleriaDb;
@@ -235,6 +236,13 @@ export function HistoryTab({
         <SummaryCard label="Anuladas" value={String(history.summary.voidedCount)} />
         <SummaryCard label="Total anulado" value={formatCents(history.summary.voidedTotalCents)} />
       </div>
+
+      <SalesByDayChart
+        from={history.from}
+        to={history.to}
+        tickets={history.tickets}
+        loading={history.loading || history.remoteLoading}
+      />
 
       {history.error ? (
         <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
