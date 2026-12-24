@@ -68,8 +68,8 @@ propio snapshot.
 
 | SKU | Nombre | Unidad | Precio |
 |---|---|---|---|
-| `NUGGETS` | Nuggets | pieza | $100.00 |
-| `POLLO-KFC` | Pollo KFC | pieza | $100.00 |
+| `NUGGETS` | Nuggets | kg | $100.00 |
+| `POLLO-KFC` | Pollo KFC | kg | $100.00 |
 | `SALSAS` | Salsas | kg | $60.00 |
 
 ### Preparados (kg)
@@ -104,7 +104,7 @@ propio snapshot.
 | `PAPAS-FRANCESA` | Papas a la francesa | kg | $70.00 |
 | `PAPAS-GAJO` | Papas gajo | kg | $85.00 |
 | `MOLE` | Mole | kg | $100.00 |
-| `DEDOS-QUESO` | Dedos de queso | pieza | $100.00 |
+| `DEDOS-QUESO` | Dedos de queso | kg | $100.00 |
 
 ## Fuera de alcance
 

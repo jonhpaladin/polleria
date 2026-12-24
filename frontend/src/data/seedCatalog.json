@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-16T18:00:00Z",
+  "updated_at": "2026-12-23T20:00:00Z",
   "categories": [
     {
       "id": "cat-pollo",
@@ -158,7 +158,7 @@
       "sku": "NUGGETS",
       "name": "Nuggets",
       "category_id": "cat-congelados",
-      "unit": "piece",
+      "unit": "kg",
       "active": true,
       "prices": [
         {
@@ -173,7 +173,7 @@
       "sku": "POLLO-KFC",
       "name": "Pollo KFC",
       "category_id": "cat-congelados",
-      "unit": "piece",
+      "unit": "kg",
       "active": true,
       "prices": [
         {
@@ -548,7 +548,7 @@
       "sku": "DEDOS-QUESO",
       "name": "Dedos de queso",
       "category_id": "cat-complementos",
-      "unit": "piece",
+      "unit": "kg",
       "active": true,
       "prices": [
         {

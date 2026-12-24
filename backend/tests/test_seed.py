@@ -42,7 +42,7 @@ def test_seed_includes_updated_at_in_utc() -> None:
 def test_seed_is_valid_and_reproducible_json() -> None:
     raw = json.loads(SEED_PATH.read_text(encoding="utf-8"))
 
-    assert raw["updated_at"] == "2026-12-16T18:00:00Z"
+    assert raw["updated_at"] == "2026-12-23T20:00:00Z"
     assert datetime.fromisoformat(raw["updated_at"].replace("Z", "+00:00")).year == 2026
 
 
@@ -68,6 +68,8 @@ def test_seed_has_updated_catalog_prices_and_units() -> None:
     assert by_sku["POLLO-ENTERO"].name == "Pollo completo con menudencia"
     assert str(by_sku["POLLO-ENTERO"].prices[0].price) == "79.00"
     assert str(by_sku["POLLO-SIN-MENUDENCIA"].prices[0].price) == "89.00"
+    for sku in ("NUGGETS", "POLLO-KFC", "DEDOS-QUESO"):
+        assert by_sku[sku].unit == "kg"
 
 
 def test_seed_rejects_price_with_three_decimals(tmp_path: Path) -> None:
