@@ -9,11 +9,13 @@ from app.config import Settings, get_settings
 from app.main import create_app
 from app.routers.admin import get_admin_repository
 from app.routers.catalog import get_catalog_repository
+from app.routers.daily_prices import get_daily_price_repository
 from app.routers.health import check_database
 from app.routers.reports import get_report_repository
 from app.routers.sync import get_sale_repository
 from app.schemas.admin import AdminProductUpdateIn
 from app.schemas.catalog import CatalogOut, CategoryOut, PriceOut, ProductOut
+from app.schemas.daily_prices import DailyPriceRowOut, DailyPriceSheetIn, DailyPriceSheetOut
 from app.schemas.reports import CategoryReportOut, DailyReportOut, ProductReportOut
 from app.schemas.sales import SaleLineOut, SaleOut
 from app.schemas.sync import SyncTicketIn
@@ -161,9 +163,46 @@ class FakeSaleRepository:
         return sales[:limit]
 
 
+class FakeDailyPriceRepository:
+    """Guarda hojas diarias en memoria para probar el contrato HTTP."""
+
+    def __init__(self) -> None:
+        self.sheets: dict[date, DailyPriceSheetOut] = {}
+
+    async def get_sheet(self, business_date: date) -> DailyPriceSheetOut:
+        return self.sheets.get(
+            business_date, DailyPriceSheetOut(business_date=business_date, rows=[])
+        )
+
+    async def replace_sheet(
+        self, business_date: date, sheet: DailyPriceSheetIn
+    ) -> DailyPriceSheetOut:
+        result = DailyPriceSheetOut(
+            business_date=business_date,
+            rows=[
+                DailyPriceRowOut(
+                    product_id=row.product_id,
+                    unit=row.unit,
+                    normal_price=row.normal_price,
+                    promotion_price=row.promotion_price,
+                    wholesale_price=row.wholesale_price,
+                    updated_at_utc=row.updated_at_utc,
+                )
+                for row in sorted(sheet.rows, key=lambda item: item.product_id)
+            ],
+        )
+        self.sheets[business_date] = result
+        return result
+
+
 @pytest.fixture
 def fake_repository() -> FakeCatalogRepository:
     return FakeCatalogRepository(build_catalog())
+
+
+@pytest.fixture
+def fake_daily_price_repository() -> FakeDailyPriceRepository:
+    return FakeDailyPriceRepository()
 
 
 @pytest.fixture
@@ -216,12 +255,14 @@ def client(
     fake_repository: FakeCatalogRepository,
     fake_sale_repository: FakeSaleRepository,
     fake_report_repository: FakeReportRepository,
+    fake_daily_price_repository: FakeDailyPriceRepository,
 ) -> Iterator[TestClient]:
     app = create_app()
     app.dependency_overrides[get_catalog_repository] = lambda: fake_repository
     app.dependency_overrides[get_admin_repository] = lambda: fake_repository
     app.dependency_overrides[get_sale_repository] = lambda: fake_sale_repository
     app.dependency_overrides[get_report_repository] = lambda: fake_report_repository
+    app.dependency_overrides[get_daily_price_repository] = lambda: fake_daily_price_repository
     app.dependency_overrides[check_database] = lambda: "ok"
     with TestClient(app) as test_client:
         yield test_client
