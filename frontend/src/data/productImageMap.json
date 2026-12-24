@@ -36,5 +36,7 @@
     "ALITAS-ADOBADAS": "alitas-adobadas",
     "CHORIZO-POLLO": "chorizo-pollo"
   },
-  "fallbacks": []
+  "fallbacks": [
+    "MOMIAS"
+  ]
 }

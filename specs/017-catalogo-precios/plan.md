@@ -1,6 +1,6 @@
 # Plan 017 — Catálogo y precios actualizados
 
-1. Actualizar `backend/app/seeds/catalog.json` con los 35 productos, precios y unidades de la
+1. Actualizar `backend/app/seeds/catalog.json` con los 36 productos, precios y unidades de la
    spec; retirar los tres moles anteriores y crear `MOLE`.
 2. Generar `frontend/src/data/seedCatalog.json` con `npm run seed:sync`.
 3. Renombrar la imagen de mole a `mole.webp`, conservar las imágenes de los SKU que siguen
@@ -15,11 +15,11 @@
 
 | Archivo | Cambio |
 |---|---|
-| `backend/app/seeds/catalog.json` | 35 productos activos, precios y unidades nuevos |
+| `backend/app/seeds/catalog.json` | 36 productos activos, precios y unidades nuevos |
 | `frontend/src/data/seedCatalog.json` | Copia generada por `seed:sync` |
 | `frontend/src/data/productImageMap.json` | Mapa de 23 imágenes y 12 respaldos |
 | `frontend/src/assets/products/mole.webp` | Imagen única de Mole |
-| `frontend/src/lib/productImages.test.ts` | Conteos de 35 activos, 23 imágenes y 12 respaldos |
+| `frontend/src/lib/productImages.test.ts` | Conteos de 36 activos, 35 imágenes y 1 respaldo |
 | `backend/tests/test_seed.py` | Timestamp y validaciones del catálogo nuevo |
 | `specs/017-catalogo-precios/prompts.md` | Prompts para imágenes nuevas |
 | `specs/README.md`, `MEMORY.md` | Estado de la spec y del catálogo |

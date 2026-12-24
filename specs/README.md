@@ -21,7 +21,7 @@ sus dudas estén resueltas; aquí solo se fija el orden y el porqué.
 | 014 | `014-responsive-movil` | Precios del día en celular, máximo $300 y logo de la mascota | 005, 006 | activa (2026-11-30) |
 | 015 | `015-hotfix-impresora` | Descubrimiento BLE/USB genérico para la Ele-Gate IM.14 | 009 | cerrada por ratificación del dueño (2026-12-15) |
 | 016 | `016-simplificar-admin` | RawBT como método principal y administración sin clave | 008, 015 | cerrada por ratificación del dueño (2026-12-15) |
-| 017 | `017-catalogo-precios` | Catálogo de 35 productos con precios, unidades y prompts actualizados | 003, 007, 008 | activa (2026-12-16); falta validación e imágenes |
+| 017 | `017-catalogo-precios` | Catálogo de 36 productos con precios, unidades y prompts actualizados | 003, 007, 008 | activa (2026-12-16); falta validación e imágenes |
 | 018 | `018-hotfix-peso-ticket` | Peso editable en kilos y dirección Porvenir 275 en el ticket | 002, 005, 007, 009, 017 | activa (2026-12-16); falta validación en campo |
 | 019 | `019-sucursales` | 3 sucursales con dispositivo fijo, precios y ventas aisladas | 004, 006, 008, 011, 013, 017 | planificada (2026-12-17); datos faltantes |
 | 020 | `020-historial-remoto` | Historial que consulta automáticamente ventas sincronizadas | 004, 008, 013, 017 | activa (2026-12-17); falta validación en campo |
@@ -264,9 +264,9 @@ validación del dueño.
 unidades, unificar los moles en un solo «Mole», cambiar empanadas de pollo por empanadas de
 rajas y dejar prompts para las imágenes nuevas.
 
-**Decisiones**: 35 productos activos; Salsas por kilo a $60; papas por kilo ($70 y $85); Mole
-único en Complementos a $100/kg; los productos no listados se conservan; 35 imágenes WebP
-integradas y 0 respaldos; los tickets históricos no se tocan.
+**Decisiones**: 36 productos activos; Salsas por kilo a $60; papas por kilo ($70 y $85); Mole
+único en Complementos a $100/kg; Momias por kilo a $100; los productos no listados se conservan;
+35 imágenes WebP integradas y 1 respaldo (Momias); los tickets históricos no se tocan.
 
 ## 019 — Sucursales (planificada)
 

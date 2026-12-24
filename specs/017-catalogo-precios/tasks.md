@@ -7,7 +7,7 @@
 ## Fase 1 — Datos
 
 - [x] **T-017-01 · Actualizar semilla**
-  Aplicar los 35 productos, precios, unidades, renombres, Mole único y Salsas en
+  Aplicar los 36 productos, precios, unidades, renombres, Mole único y Salsas en
   `backend/app/seeds/catalog.json`; sincronizar el frontend.
   Hecho cuando `seed:check` pasa y los conteos coinciden.
   RF: RF-017-01…09
@@ -44,7 +44,7 @@
 - [x] **T-017-08 · Integrar las 12 imágenes nuevas**
   Convertir las imágenes entregadas por el dueño a WebP 512×512 de máximo 60 KB, asociarlas
   a su SKU y quitarlas de `fallbacks`.
-  Hecho cuando `images:check` reporta 35 con imagen, 0 respaldos y menos de 2 MB.
+  Hecho cuando `images:check` reporta 35 con imagen, 1 respaldo (Momias) y menos de 2 MB.
   RF: RF-017-10, 11
 
 - [ ] **T-017-06 · Validar con el dueño**

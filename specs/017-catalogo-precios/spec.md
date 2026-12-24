@@ -42,14 +42,14 @@ propio snapshot.
 - **RF-017-10**: LAS 12 IMÁGENES nuevas se integran como WebP 512×512 de máximo 60 KB y se
   asocian a su SKU; las 23 imágenes existentes se conservan. Los prompts quedan en
   `prompts.md` para futuras imágenes o reemplazos.
-- **RF-017-11**: `images:check` exige los 35 productos activos con imagen (0 respaldos) y un
-  set de imágenes de máximo 2 MB.
+- **RF-017-11**: `images:check` exige los 36 productos activos con imagen o respaldo declarado
+  (hoy 35 imágenes y 1 respaldo para Momias) y un set de imágenes de máximo 2 MB.
 - **RF-017-12**: LA BASE de Supabase recibe la semilla actualizada y `GET /catalog` devuelve
   los productos activos con sus precios nuevos.
 - **RF-017-13**: EL NOMBRE de cada tarjeta de producto usa un tamaño mayor (`text-lg` en móvil,
   `sm:text-xl`); el tamaño de la tarjeta, la categoría, la unidad y los precios no cambian.
 
-## Catálogo resultante (35 productos activos)
+## Catálogo resultante (36 productos activos)
 
 ### Pollo crudo (kg)
 
@@ -95,6 +95,7 @@ propio snapshot.
 | `PIERNITAS-ADOBADAS` | Piernitas adobadas | $89.00 |
 | `ALITAS-ADOBADAS` | Alitas adobadas | $98.00 |
 | `CHORIZO-POLLO` | Chorizo de pollo | $98.00 |
+| `MOMIAS` | Momias | $100.00 |
 
 ### Complementos
 
@@ -130,7 +131,7 @@ propio snapshot.
 
 ## Criterios de aceptación
 
-1. La semilla contiene 35 productos activos y la suma de precios coincide con la tabla. ✅
+1. La semilla contiene 36 productos activos y la suma de precios coincide con la tabla. ✅
 2. Los tres moles anteriores quedan fuera de la semilla y «Mole» aparece una sola vez. ✅
 3. `npm run seed:sync`, `seed:check`, `images:check`, tests, lint, typecheck, build y ruff
    pasan. ✅

@@ -1,13 +1,13 @@
 # Prompts 017 — Imágenes del catálogo actualizado
 
-Prompts para los 12 productos nuevos sin imagen y para las tres imágenes que conviene
-reemplazar. Usa el mismo modelo, versión y estilo que en el set de 003; genera en 1:1 y
-entrega PNG o JPG para convertirlos a WebP 512×512 (máximo 60 KB).
+Prompts para los 13 productos nuevos y para las tres imágenes que conviene reemplazar. Usa el
+mismo modelo, versión y estilo que en el set de 003; genera en 1:1 y entrega PNG o JPG para
+convertirlos a WebP 512×512 (máximo 60 KB).
 
-Los productos nuevos usan por ahora el respaldo de inicial en la PWA. Cuando tengas una
-imagen, colócala en `frontend/src/assets/products/` con el nombre de archivo indicado,
-agrega el SKU en `frontend/src/data/productImageMap.json`, quítalo de `fallbacks` si
-aplica y corre `npm run images:check`.
+Hoy solo Momias usa el respaldo de inicial en la PWA. Cuando tengas una imagen, colócala en
+`frontend/src/assets/products/` con el nombre de archivo indicado, agrega el SKU en
+`frontend/src/data/productImageMap.json`, quítalo de `fallbacks` si aplica y corre
+`npm run images:check`.
 
 ## Estilo base
 ```text
@@ -108,6 +108,11 @@ Two fresh raw bone-in chicken breasts with skin, arranged on a light oak board, 
 Three golden baked empanadas on a cream plate, one cut open showing roasted poblano strips and melted cheese, a small bowl of salsa roja and a lime wedge. Square 1:1 professional food photography for a Mexican neighborhood chicken shop, warm cream background, light oak wood surface, deep red (#D32F2F) and warm yellow (#FBC02D) accents, soft diffused daylight from the upper left, gentle natural shadows, 45-degree overhead angle, shallow depth of field, crisp focus on the food, appetizing and clean, no text, no letters, no logos, no watermark, no hands, no people; a small flat white cartoon chicken mascot sticker with a red comb, yellow beak, red outline and a friendly smile in the top-right corner, about 12% of the frame, never covering the food.
 ```
 
+### 16. Momias — `MOMIAS` → `momias.webp` (nuevo)
+```text
+A neat row of Mexican momias — hot dogs wrapped in crispy golden bacon — arranged on a light oak tray, one cut open showing the juicy sausage inside, a small bowl of salsa roja, lime wedges and parsley, fresh and appetizing. Square 1:1 professional food photography for a Mexican neighborhood chicken shop, warm cream background, light oak wood surface, deep red (#D32F2F) and warm yellow (#FBC02D) accents, soft diffused daylight from the upper left, gentle natural shadows, 45-degree overhead angle, shallow depth of field, crisp focus on the food, appetizing and clean, no text, no letters, no logos, no watermark, no hands, no people; a small flat white cartoon chicken mascot sticker with a red comb, yellow beak, red outline and a friendly smile in the top-right corner, about 12% of the frame, never covering the food.
+```
+
 ## Archivos esperados
 | # | SKU | Producto | Archivo |
 |---|---|---|---|
@@ -126,3 +131,4 @@ Three golden baked empanadas on a cream plate, one cut open showing roasted pobl
 | 13 | `POLLO-ENTERO` | Pollo completo con menudencia | `pollo-entero.webp` |
 | 14 | `PECHUGA` | Pechuga con hueso | `pechuga.webp` |
 | 15 | `EMPANADA-POLLO` | Empanadas de rajas | `empanada-pollo.webp` |
+| 16 | `MOMIAS` | Momias | `momias.webp` |

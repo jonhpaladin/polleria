@@ -42,7 +42,7 @@ def test_seed_includes_updated_at_in_utc() -> None:
 def test_seed_is_valid_and_reproducible_json() -> None:
     raw = json.loads(SEED_PATH.read_text(encoding="utf-8"))
 
-    assert raw["updated_at"] == "2026-12-23T20:00:00Z"
+    assert raw["updated_at"] == "2026-12-23T21:00:00Z"
     assert datetime.fromisoformat(raw["updated_at"].replace("Z", "+00:00")).year == 2026
 
 
@@ -50,8 +50,8 @@ def test_seed_has_updated_catalog_prices_and_units() -> None:
     seed = load_seed()
     by_sku = {product.sku: product for product in seed.products}
 
-    assert len(seed.products) == 35
-    assert len(by_sku) == 35
+    assert len(seed.products) == 36
+    assert len(by_sku) == 36
     assert "MOLE" in by_sku
     assert by_sku["MOLE"].name == "Mole"
     assert by_sku["MOLE"].category_id == "cat-complementos"
@@ -70,6 +70,10 @@ def test_seed_has_updated_catalog_prices_and_units() -> None:
     assert str(by_sku["POLLO-SIN-MENUDENCIA"].prices[0].price) == "89.00"
     for sku in ("NUGGETS", "POLLO-KFC", "DEDOS-QUESO"):
         assert by_sku[sku].unit == "kg"
+    assert by_sku["MOMIAS"].name == "Momias"
+    assert by_sku["MOMIAS"].category_id == "cat-preparados"
+    assert by_sku["MOMIAS"].unit == "kg"
+    assert str(by_sku["MOMIAS"].prices[0].price) == "100.00"
 
 
 def test_seed_rejects_price_with_three_decimals(tmp_path: Path) -> None:

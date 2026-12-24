@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23T20:00:00Z",
+  "updated_at": "2026-12-23T21:00:00Z",
   "categories": [
     {
       "id": "cat-pollo",
@@ -479,6 +479,21 @@
         {
           "tier": "lista",
           "price": "98.00",
+          "is_default": true
+        }
+      ]
+    },
+    {
+      "id": "prd-momias",
+      "sku": "MOMIAS",
+      "name": "Momias",
+      "category_id": "cat-preparados",
+      "unit": "kg",
+      "active": true,
+      "prices": [
+        {
+          "tier": "lista",
+          "price": "100.00",
           "is_default": true
         }
       ]
