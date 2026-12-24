@@ -3,7 +3,7 @@ import { formatCents } from "@/lib/money";
 import { PAYMENT_LABEL } from "@/lib/payment";
 import { formatGrams } from "@/lib/weight";
 import type { PrintLine, PrintTicket } from "@/types/print";
-import type { CartLine, LocalTicket } from "@/types/sale";
+import type { CartLine, HistoryTicket, LocalTicket } from "@/types/sale";
 
 const COLUMNS = 32;
 
@@ -18,6 +18,23 @@ export function quantityLabel(line: CartLine): string {
 export function toPrintTicket(ticket: LocalTicket): PrintTicket {
   return {
     localFolio: ticket.localFolio,
+    clientOrderUuid: ticket.clientOrderUuid,
+    soldAtUtc: ticket.soldAtUtc,
+    businessDate: ticket.businessDate,
+    paymentMethod: ticket.paymentMethod,
+    lines: ticket.lines.map((line) => toPrintLine(line)),
+    totalCents: ticket.totalCents,
+    status: ticket.status,
+    voidReason: ticket.voidReason ?? null,
+  };
+}
+
+/** Convierte una venta del historial (local o sincronizada) a su snapshot de impresión. */
+export function toPrintTicketFromHistory(ticket: HistoryTicket): PrintTicket {
+  return {
+    localFolio: ticket.localFolio ?? 0,
+    folioLabel:
+      ticket.localFolio === null ? `Venta ${ticket.clientOrderUuid.slice(0, 8)}` : undefined,
     clientOrderUuid: ticket.clientOrderUuid,
     soldAtUtc: ticket.soldAtUtc,
     businessDate: ticket.businessDate,

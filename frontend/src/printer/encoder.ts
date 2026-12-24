@@ -5,6 +5,7 @@ import ReceiptPrinterEncoder, {
 import { businessDate } from "@/lib/dailyPrices";
 import { formatCents } from "@/lib/money";
 import type { PrinterCodepage, PrintTicket } from "@/types/print";
+import type { DailyReport } from "@/types/report";
 import {
   fitColumns,
   formatPrintLine,
@@ -46,7 +47,10 @@ export function buildTicket(ticket: PrintTicket, options: EncodeTicketOptions = 
   encoder.codepage(options.codepage ?? "auto");
   encoder.align("center").bold(true).size(1, 1).line("POLLERÍA EL WERO");
   encoder.bold(false).line("Porvenir 275").line("Pollo y complementos").newline();
-  encoder.align("left").line(`Folio #${ticket.localFolio}`).line(printDateTime(ticket.soldAtUtc));
+  encoder
+    .align("left")
+    .line(ticket.folioLabel ?? `Folio #${ticket.localFolio}`)
+    .line(printDateTime(ticket.soldAtUtc));
   encoder.line(`Pago: ${printPaymentLabel(ticket)}`);
   encoder.line("-".repeat(PRINT_COLUMNS));
 
@@ -76,6 +80,56 @@ export function buildTicket(ticket: PrintTicket, options: EncodeTicketOptions = 
 
   encoder.align("center").line("¡Gracias por su compra!").newline(3);
   return encoder.encode();
+}
+
+function buildDailyCloseSummary(
+  report: DailyReport,
+  options: EncodeTicketOptions,
+): Uint8Array {
+  const encoder = new ReceiptPrinterEncoder(encoderOptions(options));
+  encoder.initialize();
+  encoder.codepage(options.codepage ?? "auto");
+  encoder.align("center").bold(true).line("POLLERÍA EL WERO");
+  encoder.bold(false).line("Porvenir 275").line("CORTE DEL DÍA").line(report.businessDate);
+  encoder.newline();
+  encoder.align("left");
+  encoder.line(fitColumns("Ventas", String(report.ticketCount)));
+  encoder.line(fitColumns("Total vendido", formatCents(report.totalCents)));
+  encoder.line("-".repeat(PRINT_COLUMNS));
+  encoder.bold(true).line("Por categoría").bold(false);
+  if (report.byCategory.length === 0) {
+    encoder.line("Sin ventas");
+  } else {
+    for (const category of report.byCategory) {
+      encoder.line(fitColumns(category.name, formatCents(category.totalCents)));
+    }
+  }
+  encoder.line("-".repeat(PRINT_COLUMNS));
+  encoder.align("center").bold(true).line("TICKETS DEL DÍA").bold(false).newline(2);
+  return encoder.encode();
+}
+
+function concatBytes(chunks: readonly Uint8Array[]): Uint8Array {
+  const total = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
+  const result = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    result.set(chunk, offset);
+    offset += chunk.length;
+  }
+  return result;
+}
+
+/** Resumen del corte seguido de todos los tickets del día en un solo trabajo RawBT. */
+export function buildDailyCloseBytes(
+  report: DailyReport,
+  tickets: readonly PrintTicket[],
+  options: EncodeTicketOptions = {},
+): Uint8Array {
+  return concatBytes([
+    buildDailyCloseSummary(report, options),
+    ...tickets.map((ticket) => buildTicket(ticket, options)),
+  ]);
 }
 
 export function buildDiagnosticTicket(now = new Date()): PrintTicket {

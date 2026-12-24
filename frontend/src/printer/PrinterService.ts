@@ -4,8 +4,8 @@ import type { PrinterAdapter } from "@/printer/adapters/types";
 import { BlePrinterAdapter } from "@/printer/adapters/ble";
 import { UsbPrinterAdapter } from "@/printer/adapters/usb";
 import { openSystemPrint } from "@/printer/browserPrint";
-import { buildDiagnosticTicket, buildTicket } from "@/printer/encoder";
-import { openRawBt, openRawBtDiagnostic } from "@/printer/rawbt";
+import { buildDailyCloseBytes, buildDiagnosticTicket, buildTicket } from "@/printer/encoder";
+import { openRawBt, openRawBtBytes, openRawBtDiagnostic } from "@/printer/rawbt";
 import {
   claimNextPrintJob,
   discardPendingPrintJobs,
@@ -20,6 +20,7 @@ import {
   settleTicketPrintJobs,
 } from "@/printer/queue";
 import { toPrintTicket } from "@/printer/ticket";
+import type { DailyReport } from "@/types/report";
 import type { LocalTicket } from "@/types/sale";
 import type {
   PrinterCodepage,
@@ -342,6 +343,16 @@ export class PrinterService {
     openRawBtDiagnostic(this.state.codepage);
     this.markRawBtReady();
     this.patch({ message: "RawBT abierto con el ticket de prueba." });
+  }
+
+  /** Imprime el resumen del corte y todos los tickets del día en un solo trabajo RawBT. */
+  async printDailyCloseWithRawBt(
+    report: DailyReport,
+    tickets: readonly PrintTicket[],
+  ): Promise<void> {
+    this.markRawBtReady();
+    openRawBtBytes(buildDailyCloseBytes(report, tickets, this.encoderOptions()));
+    this.patch({ message: "RawBT abierto con el corte y los tickets del día." });
   }
 
   /** RawBT no expone su estado; recordamos que ya se usó para no mostrar “sin impresora”. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildDiagnosticBytes, buildTicket } from "@/printer/encoder";
+import { buildDailyCloseBytes, buildDiagnosticBytes, buildTicket } from "@/printer/encoder";
 import { fitColumns, formatPrintLine, toPrintTicket } from "@/printer/ticket";
 import type { Cents } from "@/types/catalog";
 import type { LocalTicket } from "@/types/sale";
@@ -136,5 +136,42 @@ describe("ticket de impresión", () => {
 
   it("codifica acentos con cp858 sin lanzar", () => {
     expect(() => buildTicket(toPrintTicket(sampleTicket()), { codepage: "cp858" })).not.toThrow();
+  });
+
+  it("arma el corte con estadísticas y todos los tickets del día", () => {
+    const local = toPrintTicket(sampleTicket());
+    const remote = {
+      ...toPrintTicket(sampleTicket({ localFolio: 7 })),
+      localFolio: 0,
+      folioLabel: "Venta 33333333",
+      clientOrderUuid: "33333333-3333-4333-8333-333333333333",
+    };
+    const bytes = buildDailyCloseBytes(
+      {
+        businessDate: "2026-11-25",
+        ticketCount: 2,
+        totalCents: 27500 as never,
+        averageTicketCents: 13750 as never,
+        byPayment: { cash: 27500 as never, card: 0 as never, transfer: 0 as never },
+        byProduct: [],
+        byCategory: [
+          { name: "Pollo crudo", totalCents: 7500 as never },
+          { name: "Preparados", totalCents: 20000 as never },
+        ],
+      },
+      [local, remote],
+    );
+    const text = ascii(bytes);
+
+    expect(text).toContain("CORTE DEL D");
+    expect(text).toContain("TICKETS DEL D");
+    expect(text).toContain("2026-11-25");
+    expect(text).toContain("Ventas");
+    expect(text).toContain("Total vendido");
+    expect(text).toContain("Pollo crudo");
+    expect(text).toContain("Preparados");
+    expect(text).toContain("Folio #42");
+    expect(text).toContain("Venta 33333333");
+    expect(text.indexOf("CORTE DEL D")).toBeLessThan(text.indexOf("Folio #42"));
   });
 });

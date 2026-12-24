@@ -20,6 +20,8 @@ export interface PrintLine {
 /** Snapshot mínimo para imprimir; no depende del catálogo vivo. */
 export interface PrintTicket {
   localFolio: number;
+  /** Etiqueta opcional para ventas sincronizadas que no tienen folio local. */
+  folioLabel?: string;
   clientOrderUuid: string;
   soldAtUtc: string;
   businessDate: string;

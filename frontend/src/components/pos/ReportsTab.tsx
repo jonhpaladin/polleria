@@ -12,6 +12,9 @@ import {
   resolveDailyReport,
 } from "@/lib/reports";
 import { VoidTicketDialog } from "@/components/pos/VoidTicketDialog";
+import { toHistoryTicket } from "@/lib/historyRepository";
+import { toPrintTicketFromHistory } from "@/printer/ticket";
+import type { PrintTicket } from "@/types/print";
 import type { CashCut, DailyReport, RemoteDailyReport } from "@/types/report";
 import type { HistoryTicket, LocalTicket } from "@/types/sale";
 
@@ -30,6 +33,7 @@ interface ReportsTabProps {
   error: string | null;
   onSaveCash: (opening: string, counted: string) => Promise<boolean>;
   onVoid: (clientOrderUuid: string, reason: string) => Promise<boolean>;
+  onPrintDailyClose?: (report: DailyReport, tickets: PrintTicket[]) => Promise<void>;
 }
 
 function parseInput(value: string) {
@@ -62,9 +66,12 @@ export function ReportsTab({
   error,
   onSaveCash,
   onVoid,
+  onPrintDailyClose,
 }: ReportsTabProps) {
   const [voiding, setVoiding] = useState<LocalTicket | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [printingClose, setPrintingClose] = useState(false);
+  const [printNotice, setPrintNotice] = useState<string | null>(null);
   const orderedTickets = [...tickets].sort((left, right) => right.localFolio - left.localFolio);
   const remoteDayTickets = [...remoteTickets]
     .filter((ticket) => ticket.businessDate === businessDate)
@@ -72,6 +79,32 @@ export function ReportsTab({
   const { report: activeReport, source: reportSource } = report
     ? resolveDailyReport(report, remote)
     : { report: null, source: "local" as const };
+  const dayPrintTickets = (
+    reportSource === "remote" ? remoteDayTickets : tickets.map(toHistoryTicket)
+  )
+    .filter((ticket) => ticket.businessDate === businessDate)
+    .sort((left, right) => left.soldAtUtc.localeCompare(right.soldAtUtc))
+    .map(toPrintTicketFromHistory);
+
+  async function handlePrintDailyClose() {
+    if (!activeReport || !onPrintDailyClose || printingClose) return;
+    setPrintingClose(true);
+    setPrintNotice(null);
+    try {
+      await onPrintDailyClose(activeReport, dayPrintTickets);
+      setPrintNotice(
+        dayPrintTickets.length === 0
+          ? "RawBT abierto con el corte del día."
+          : `RawBT abierto con el corte y ${dayPrintTickets.length} ${
+              dayPrintTickets.length === 1 ? "ticket" : "tickets"
+            }.`,
+      );
+    } catch {
+      setPrintNotice("No se pudo abrir RawBT para imprimir el corte.");
+    } finally {
+      setPrintingClose(false);
+    }
+  }
   const reconciliation =
     report && remote && remote.business_date === report.businessDate
       ? reconcileReports(report, remote)
@@ -117,6 +150,35 @@ export function ReportsTab({
             <Summary label="Tickets" value={String(activeReport.ticketCount)} />
             <Summary label="Promedio" value={formatCents(activeReport.averageTicketCents)} />
           </div>
+
+          {onPrintDailyClose ? (
+            <div className="mt-3 rounded-2xl border border-stone-200 bg-white p-4">
+              <h3 className="text-sm font-bold text-stone-900">Impresión del corte</h3>
+              <p className="mt-1 text-xs text-stone-500">
+                Imprime el resumen (total vendido, ventas y categorías) y todos los tickets del
+                día en la impresora de tickets.
+              </p>
+              <button
+                type="button"
+                onClick={() => void handlePrintDailyClose()}
+                disabled={printingClose}
+                className="mt-3 min-h-12 w-full rounded-xl bg-brand-600 px-4 text-sm font-bold text-white transition-colors hover:bg-brand-700 disabled:opacity-60 sm:w-auto"
+              >
+                {printingClose
+                  ? "Abriendo RawBT…"
+                  : dayPrintTickets.length === 0
+                    ? "Imprimir corte del día (RawBT)"
+                    : `Imprimir ${dayPrintTickets.length} ${
+                        dayPrintTickets.length === 1 ? "ticket" : "tickets"
+                      } y corte (RawBT)`}
+              </button>
+              {printNotice ? (
+                <p role="status" className="mt-2 text-xs font-semibold text-stone-600">
+                  {printNotice}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
 
           <details className="mt-4 rounded-2xl border border-stone-200 bg-white p-4">
             <summary className="flex min-h-12 cursor-pointer items-center text-sm font-bold text-stone-900">

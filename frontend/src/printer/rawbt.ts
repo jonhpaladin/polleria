@@ -18,13 +18,17 @@ export function buildRawBtUrl(bytes: Uint8Array): string {
   return `rawbt:base64,${bytesToBase64(bytes)}`;
 }
 
+/** Abre RawBT con un documento ESC/POS ya armado. */
+export function openRawBtBytes(bytes: Uint8Array): void {
+  window.location.href = buildRawBtUrl(bytes);
+}
+
 /** Abre RawBT con ESC/POS crudo; RawBT se encarga del Bluetooth clásico (SPP). */
 export function openRawBt(
   ticket: PrintTicket,
   codepage: PrinterCodepage = "auto",
 ): void {
-  const bytes = buildTicket(ticket, { codepage });
-  window.location.href = buildRawBtUrl(bytes);
+  openRawBtBytes(buildTicket(ticket, { codepage }));
 }
 
 export function openRawBtDiagnostic(codepage: PrinterCodepage = "auto"): void {

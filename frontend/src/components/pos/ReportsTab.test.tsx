@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { ReportsTab } from "@/components/pos/ReportsTab";
 import type { Cents } from "@/types/catalog";
+import type { PrintTicket } from "@/types/print";
 import type { CashCut, DailyReport, RemoteDailyReport } from "@/types/report";
 import type { HistoryTicket, LocalTicket } from "@/types/sale";
 
@@ -73,6 +74,7 @@ interface RenderOptions {
   businessDate?: string | null;
   onSaveCash?: (opening: string, counted: string) => Promise<boolean>;
   onVoid?: (clientOrderUuid: string, reason: string) => Promise<boolean>;
+  onPrintDailyClose?: (report: DailyReport, tickets: PrintTicket[]) => Promise<void>;
 }
 
 function renderTab(overrides: RenderOptions = {}) {
@@ -96,6 +98,7 @@ function renderTab(overrides: RenderOptions = {}) {
       error={overrides.error ?? null}
       onSaveCash={onSaveCash}
       onVoid={onVoid}
+      onPrintDailyClose={overrides.onPrintDailyClose}
     />,
   );
   return { onSaveCash, onVoid };
@@ -210,6 +213,62 @@ describe("ReportsTab", () => {
       screen.getByText(
         "Datos tomados del backend; este dispositivo no tiene ventas locales que conciliar.",
       ),
+    ).toBeInTheDocument();
+  });
+
+  it("imprime todos los tickets del día junto con el corte", async () => {
+    const onPrintDailyClose = vi.fn(async () => undefined);
+    const remoteWithData: RemoteDailyReport = {
+      business_date: "2026-11-22",
+      ticket_count: 1,
+      total: "440.00",
+      by_payment_method: { cash: "440.00", card: "0.00", transfer: "0.00" },
+      products: [],
+      categories: [{ name: "Pollo fresco", total: "440.00" }],
+    };
+    const remoteTicket: HistoryTicket = {
+      clientOrderUuid: "44444444-4444-4444-8444-444444444444",
+      localFolio: null,
+      soldAtUtc: "2026-11-22T18:00:00Z",
+      businessDate: "2026-11-22",
+      paymentMethod: "cash",
+      lines: [],
+      totalCents: 44000 as Cents,
+      status: "confirmed",
+      source: "remote",
+    };
+    renderTab({
+      report: {
+        ...report,
+        ticketCount: 0,
+        totalCents: 0 as Cents,
+        averageTicketCents: 0 as Cents,
+        byPayment: { cash: 0 as Cents, card: 0 as Cents, transfer: 0 as Cents },
+        byProduct: [],
+        byCategory: [],
+      },
+      remote: remoteWithData,
+      remoteTickets: [remoteTicket],
+      onPrintDailyClose,
+    });
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Imprimir 1 ticket y corte (RawBT)" }),
+    );
+
+    expect(onPrintDailyClose).toHaveBeenCalledTimes(1);
+    const [printedReport, printedTickets] = onPrintDailyClose.mock.calls[0] as unknown as [
+      DailyReport,
+      PrintTicket[],
+    ];
+    expect(printedReport).toMatchObject({ totalCents: 44000, ticketCount: 1 });
+    expect(printedTickets).toHaveLength(1);
+    expect(printedTickets[0]).toMatchObject({
+      folioLabel: "Venta 44444444",
+      totalCents: 44000,
+    });
+    expect(
+      await screen.findByText("RawBT abierto con el corte y 1 ticket."),
     ).toBeInTheDocument();
   });
 

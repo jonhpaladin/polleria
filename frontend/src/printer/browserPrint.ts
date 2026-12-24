@@ -21,7 +21,7 @@ function ticketText(ticket: PrintTicket): string {
     "POLLERÍA EL WERO",
     "Pollo y complementos",
     "",
-    `Folio #${ticket.localFolio}`,
+    ticket.folioLabel ?? `Folio #${ticket.localFolio}`,
     printDateTime(ticket.soldAtUtc),
     `Pago: ${printPaymentLabel(ticket)}`,
     "-".repeat(PRINT_COLUMNS),

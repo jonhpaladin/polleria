@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { getPrinterService, type PrinterService } from "@/printer/PrinterService";
+import type { DailyReport } from "@/types/report";
 import type { LocalTicket } from "@/types/sale";
 import type { PrinterCodepage, PrinterConnectionType, PrinterState, PrintJob, PrintTicket } from "@/types/print";
 
@@ -14,6 +15,7 @@ export interface UsePrinterResult {
   printWithSystem: (ticket: PrintTicket) => Promise<void>;
   printTicketWithSystem: (ticket: LocalTicket) => Promise<void>;
   printTicketWithRawBt: (ticket: LocalTicket) => Promise<void>;
+  printDailyCloseWithRawBt: (report: DailyReport, tickets: PrintTicket[]) => Promise<void>;
   printTestWithRawBt: () => Promise<void>;
   retryFailed: (id: number) => Promise<void>;
   retryUncertain: (id: number) => Promise<void>;
@@ -53,6 +55,11 @@ export function usePrinter(service: PrinterService = getPrinterService()): UsePr
     (ticket: LocalTicket) => service.printTicketWithRawBt(ticket),
     [service],
   );
+  const printDailyCloseWithRawBt = useCallback(
+    (report: DailyReport, tickets: PrintTicket[]) =>
+      service.printDailyCloseWithRawBt(report, tickets),
+    [service],
+  );
   const printTestWithRawBt = useCallback(() => service.printTestWithRawBt(), [service]);
   const retryFailed = useCallback((id: number) => service.retryFailed(id), [service]);
   const retryUncertain = useCallback((id: number) => service.retryUncertain(id), [service]);
@@ -74,6 +81,7 @@ export function usePrinter(service: PrinterService = getPrinterService()): UsePr
     printWithSystem,
     printTicketWithSystem,
     printTicketWithRawBt,
+    printDailyCloseWithRawBt,
     printTestWithRawBt,
     retryFailed,
     retryUncertain,

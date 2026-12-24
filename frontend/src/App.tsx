@@ -211,6 +211,9 @@ export default function App() {
             error={reports.error}
             onSaveCash={reports.saveCash}
             onVoid={reports.voidSale}
+            onPrintDailyClose={(report, tickets) =>
+              printer.printDailyCloseWithRawBt(report, tickets)
+            }
           />
         ) : activeTab === "history" ? (
           <HistoryTab

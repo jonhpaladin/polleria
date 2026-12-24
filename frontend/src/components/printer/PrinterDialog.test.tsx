@@ -33,6 +33,7 @@ function printer(overrides: Partial<UsePrinterResult> = {}): UsePrinterResult {
     printWithSystem: vi.fn(),
     printTicketWithSystem: vi.fn(),
     printTicketWithRawBt: vi.fn(),
+    printDailyCloseWithRawBt: vi.fn(),
     printTestWithRawBt: vi.fn(),
     retryFailed: vi.fn(),
     retryUncertain: vi.fn(),
