@@ -16,13 +16,13 @@ function activeProducts() {
 }
 
 describe("productImages", () => {
-  it("cubre los 36 productos activos con imagen o respaldo declarado", () => {
+  it("cubre los 36 productos activos con imagen y sin respaldos intencionales", () => {
     const active = activeProducts();
     const mapped = active.filter((product) => PRODUCT_IMAGE_BY_SKU[product.sku] !== undefined);
 
     expect(active).toHaveLength(36);
-    expect(mapped).toHaveLength(35);
-    expect(INTENTIONAL_FALLBACKS).toEqual(["MOMIAS"]);
+    expect(mapped).toHaveLength(36);
+    expect(INTENTIONAL_FALLBACKS).toEqual([]);
   });
 
   it("resuelve una URL para cada SKU con imagen y null para el resto", () => {

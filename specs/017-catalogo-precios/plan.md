@@ -19,7 +19,7 @@
 | `frontend/src/data/seedCatalog.json` | Copia generada por `seed:sync` |
 | `frontend/src/data/productImageMap.json` | Mapa de 23 imágenes y 12 respaldos |
 | `frontend/src/assets/products/mole.webp` | Imagen única de Mole |
-| `frontend/src/lib/productImages.test.ts` | Conteos de 36 activos, 35 imágenes y 1 respaldo |
+| `frontend/src/lib/productImages.test.ts` | Conteos de 36 activos, 36 imágenes y 0 respaldos |
 | `backend/tests/test_seed.py` | Timestamp y validaciones del catálogo nuevo |
 | `specs/017-catalogo-precios/prompts.md` | Prompts para imágenes nuevas |
 | `specs/README.md`, `MEMORY.md` | Estado de la spec y del catálogo |

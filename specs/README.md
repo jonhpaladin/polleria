@@ -266,7 +266,7 @@ rajas y dejar prompts para las imágenes nuevas.
 
 **Decisiones**: 36 productos activos; Salsas por kilo a $60; papas por kilo ($70 y $85); Mole
 único en Complementos a $100/kg; Momias por kilo a $100; los productos no listados se conservan;
-35 imágenes WebP integradas y 1 respaldo (Momias); los tickets históricos no se tocan.
+36 imágenes WebP integradas y 0 respaldos; los tickets históricos no se tocan.
 
 ## 019 — Sucursales (planificada)
 

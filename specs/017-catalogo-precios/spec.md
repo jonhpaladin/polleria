@@ -42,8 +42,8 @@ propio snapshot.
 - **RF-017-10**: LAS 12 IMÁGENES nuevas se integran como WebP 512×512 de máximo 60 KB y se
   asocian a su SKU; las 23 imágenes existentes se conservan. Los prompts quedan en
   `prompts.md` para futuras imágenes o reemplazos.
-- **RF-017-11**: `images:check` exige los 36 productos activos con imagen o respaldo declarado
-  (hoy 35 imágenes y 1 respaldo para Momias) y un set de imágenes de máximo 2 MB.
+- **RF-017-11**: `images:check` exige los 36 productos activos con imagen (0 respaldos) y un
+  set de imágenes de máximo 2 MB.
 - **RF-017-12**: LA BASE de Supabase recibe la semilla actualizada y `GET /catalog` devuelve
   los productos activos con sus precios nuevos.
 - **RF-017-13**: EL NOMBRE de cada tarjeta de producto usa un tamaño mayor (`text-lg` en móvil,
@@ -136,5 +136,5 @@ propio snapshot.
 3. `npm run seed:sync`, `seed:check`, `images:check`, tests, lint, typecheck, build y ruff
    pasan. ✅
 4. La base de Supabase y `GET /catalog` reflejan el catálogo actualizado. ✅
-5. Las 35 imágenes están integradas y los prompts de `prompts.md` quedan disponibles para
+5. Las 36 imágenes están integradas y los prompts de `prompts.md` quedan disponibles para
    futuras imágenes o reemplazos. ✅

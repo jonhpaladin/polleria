@@ -4,10 +4,9 @@ Prompts para los 13 productos nuevos y para las tres imágenes que conviene reem
 mismo modelo, versión y estilo que en el set de 003; genera en 1:1 y entrega PNG o JPG para
 convertirlos a WebP 512×512 (máximo 60 KB).
 
-Hoy solo Momias usa el respaldo de inicial en la PWA. Cuando tengas una imagen, colócala en
-`frontend/src/assets/products/` con el nombre de archivo indicado, agrega el SKU en
-`frontend/src/data/productImageMap.json`, quítalo de `fallbacks` si aplica y corre
-`npm run images:check`.
+Las 36 imágenes del catálogo ya están integradas (0 respaldos). Si reemplazas alguna, colócala
+en `frontend/src/assets/products/` con el nombre de archivo indicado, actualiza
+`frontend/src/data/productImageMap.json` si cambia el SKU/archivo y corre `npm run images:check`.
 
 ## Estilo base
 ```text

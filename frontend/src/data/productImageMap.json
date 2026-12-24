@@ -34,9 +34,8 @@
     "MILANESA-MUSLO": "milanesa-muslo",
     "PIERNITAS-ADOBADAS": "piernitas-adobadas",
     "ALITAS-ADOBADAS": "alitas-adobadas",
-    "CHORIZO-POLLO": "chorizo-pollo"
+    "CHORIZO-POLLO": "chorizo-pollo",
+    "MOMIAS": "momias"
   },
-  "fallbacks": [
-    "MOMIAS"
-  ]
+  "fallbacks": []
 }

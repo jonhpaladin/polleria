@@ -44,7 +44,7 @@
 - [x] **T-017-08 · Integrar las 12 imágenes nuevas**
   Convertir las imágenes entregadas por el dueño a WebP 512×512 de máximo 60 KB, asociarlas
   a su SKU y quitarlas de `fallbacks`.
-  Hecho cuando `images:check` reporta 35 con imagen, 1 respaldo (Momias) y menos de 2 MB.
+  Hecho cuando `images:check` reporta 36 con imagen, 0 respaldos y menos de 2 MB.
   RF: RF-017-10, 11
 
 - [ ] **T-017-06 · Validar con el dueño**
