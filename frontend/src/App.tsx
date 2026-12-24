@@ -204,6 +204,7 @@ export default function App() {
             unsynced={reports.unsynced}
             history={reports.history}
             remote={reports.remote}
+            remoteTickets={reports.remoteTickets}
             remoteLoading={reports.remoteLoading}
             loading={reports.loading}
             saving={reports.saving}

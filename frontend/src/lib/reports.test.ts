@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   buildCashCut,
   buildDailyReport,
+  dailyReportFromRemote,
+  resolveDailyReport,
   formatProductQuantity,
   formatSignedCents,
   hasNewSales,
@@ -190,6 +192,48 @@ describe("reconcileReports", () => {
     expect(result.remoteTotalCents).toBeNull();
     expect(result.differenceCents).toBeNull();
     expect(result.byPayment.transfer.remoteCents).toBeNull();
+  });
+});
+
+describe("reporte remoto en el corte", () => {
+  it("convierte el reporte del backend a centavos y promedios", () => {
+    const report = dailyReportFromRemote({
+      business_date: "2026-11-22",
+      ticket_count: 2,
+      total: "440.00",
+      by_payment_method: { cash: "240.00", card: "200.00", transfer: "0.00" },
+      products: [
+        {
+          product_id: "prd-pollo",
+          sku: "POLLO",
+          name: "Pollo asado",
+          unit: "piece",
+          pieces: 2,
+          grams: 0,
+          total: "440.00",
+        },
+      ],
+      categories: [{ name: "Pollo fresco", total: "440.00" }],
+    });
+
+    expect(report).toMatchObject({
+      businessDate: "2026-11-22",
+      ticketCount: 2,
+      totalCents: 44000,
+      averageTicketCents: 22000,
+      byPayment: { cash: 24000, card: 20000, transfer: 0 },
+      byProduct: [{ productId: "prd-pollo", totalCents: 44000 }],
+      byCategory: [{ name: "Pollo fresco", totalCents: 44000 }],
+    });
+  });
+
+  it("usa el backend solo cuando el corte local está vacío y hay remotas", () => {
+    const local = buildDailyReport([], "2026-11-22");
+    const resolved = resolveDailyReport(local, remoteReport());
+
+    expect(resolved.source).toBe("remote");
+    expect(resolved.report.totalCents).toBe(44000);
+    expect(resolveDailyReport(local, null)).toEqual({ report: local, source: "local" });
   });
 });
 

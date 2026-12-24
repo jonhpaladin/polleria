@@ -76,6 +76,60 @@ export function buildDailyReport(
   };
 }
 
+/** Convierte el reporte agregado del backend al mismo formato del corte local. */
+export function dailyReportFromRemote(remote: RemoteDailyReport): DailyReport {
+  const totalCents = parseMoneyToCents(remote.total);
+  const ticketCount = remote.ticket_count;
+  const averageTicketCents =
+    ticketCount === 0
+      ? (0 as Cents)
+      : (Math.floor((totalCents + Math.floor(ticketCount / 2)) / ticketCount) as Cents);
+  return {
+    businessDate: remote.business_date,
+    ticketCount,
+    totalCents,
+    averageTicketCents,
+    byPayment: {
+      cash: parseMoneyToCents(remote.by_payment_method.cash ?? "0.00"),
+      card: parseMoneyToCents(remote.by_payment_method.card ?? "0.00"),
+      transfer: parseMoneyToCents(remote.by_payment_method.transfer ?? "0.00"),
+    },
+    byProduct: remote.products.map((product) => ({
+      productId: product.product_id,
+      sku: product.sku,
+      name: product.name,
+      unit: product.unit,
+      pieces: product.pieces,
+      grams: product.grams,
+      totalCents: parseMoneyToCents(product.total),
+    })),
+    byCategory: remote.categories.map((category) => ({
+      name: category.name,
+      totalCents: parseMoneyToCents(category.total),
+    })),
+  };
+}
+
+/**
+ * Si este dispositivo no tiene ventas locales del día pero el backend sí,
+ * el corte se muestra con los datos agregados del backend.
+ */
+export function resolveDailyReport(
+  local: DailyReport,
+  remote: RemoteDailyReport | null,
+): { report: DailyReport; source: "local" | "remote" } {
+  const localEmpty = local.ticketCount === 0 && local.totalCents === 0;
+  if (
+    remote !== null &&
+    remote.business_date === local.businessDate &&
+    localEmpty &&
+    (remote.ticket_count > 0 || parseMoneyToCents(remote.total) > 0)
+  ) {
+    return { report: dailyReportFromRemote(remote), source: "remote" };
+  }
+  return { report: local, source: "local" };
+}
+
 /** Foto del corte. Si ya existía, conserva la fecha de cierre y marca el recálculo. */
 export function buildCashCut(
   report: DailyReport,

@@ -9,10 +9,11 @@ import {
   hasNewSales,
   parseCashAmount,
   reconcileReports,
+  resolveDailyReport,
 } from "@/lib/reports";
 import { VoidTicketDialog } from "@/components/pos/VoidTicketDialog";
 import type { CashCut, DailyReport, RemoteDailyReport } from "@/types/report";
-import type { LocalTicket } from "@/types/sale";
+import type { HistoryTicket, LocalTicket } from "@/types/sale";
 
 interface ReportsTabProps {
   businessDate: string | null;
@@ -22,6 +23,7 @@ interface ReportsTabProps {
   unsynced: number;
   history: CashCut[];
   remote: RemoteDailyReport | null;
+  remoteTickets?: HistoryTicket[];
   remoteLoading: boolean;
   loading: boolean;
   saving: boolean;
@@ -53,6 +55,7 @@ export function ReportsTab({
   unsynced,
   history,
   remote,
+  remoteTickets = [],
   remoteLoading,
   loading,
   saving,
@@ -63,6 +66,12 @@ export function ReportsTab({
   const [voiding, setVoiding] = useState<LocalTicket | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const orderedTickets = [...tickets].sort((left, right) => right.localFolio - left.localFolio);
+  const remoteDayTickets = [...remoteTickets]
+    .filter((ticket) => ticket.businessDate === businessDate)
+    .sort((left, right) => right.soldAtUtc.localeCompare(left.soldAtUtc));
+  const { report: activeReport, source: reportSource } = report
+    ? resolveDailyReport(report, remote)
+    : { report: null, source: "local" as const };
   const reconciliation =
     report && remote && remote.business_date === report.businessDate
       ? reconcileReports(report, remote)
@@ -84,7 +93,7 @@ export function ReportsTab({
         ) : null}
       </div>
 
-      {loading && !report ? (
+      {loading && !activeReport ? (
         <p className="py-10 text-center text-stone-600">Cargando corte…</p>
       ) : null}
 
@@ -94,20 +103,81 @@ export function ReportsTab({
         </p>
       ) : null}
 
-      {report ? (
+      {activeReport ? (
         <>
+          {reportSource === "remote" ? (
+            <p role="status" className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              Mostrando el corte con las ventas sincronizadas del backend; este dispositivo no tiene
+              ventas locales de este día.
+            </p>
+          ) : null}
+
           <div className="mt-4 grid gap-2 sm:grid-cols-3">
-            <Summary label="Total vendido" value={formatCents(report.totalCents)} />
-            <Summary label="Tickets" value={String(report.ticketCount)} />
-            <Summary label="Promedio" value={formatCents(report.averageTicketCents)} />
+            <Summary label="Total vendido" value={formatCents(activeReport.totalCents)} />
+            <Summary label="Tickets" value={String(activeReport.ticketCount)} />
+            <Summary label="Promedio" value={formatCents(activeReport.averageTicketCents)} />
           </div>
 
           <details className="mt-4 rounded-2xl border border-stone-200 bg-white p-4">
             <summary className="flex min-h-12 cursor-pointer items-center text-sm font-bold text-stone-900">
-              Ventas del día ({tickets.length})
+              Ventas del día (
+              {reportSource === "remote"
+                ? remoteDayTickets.length > 0
+                  ? remoteDayTickets.length
+                  : activeReport.ticketCount
+                : tickets.length}
+              )
             </summary>
             <p className="text-xs text-stone-500">Las anuladas no suman en el corte.</p>
-            {orderedTickets.length === 0 ? (
+            {reportSource === "remote" ? (
+              remoteDayTickets.length === 0 ? (
+                <p className="py-2 text-sm text-stone-600">
+                  El detalle de ventas no está disponible en este dispositivo; consulta Historial.
+                </p>
+              ) : (
+                <ul className="mt-2 divide-y divide-stone-100">
+                  {remoteDayTickets.map((ticket) => (
+                    <li key={ticket.clientOrderUuid} className="py-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-sm font-semibold text-stone-900">
+                          Venta {ticket.clientOrderUuid.slice(0, 8)}
+                          <span className="ml-2 rounded-full bg-stone-100 px-2 py-0.5 text-xs font-bold text-stone-600">
+                            Sincronizada
+                          </span>
+                          {ticket.status === "voided" ? (
+                            <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-bold text-red-800">
+                              Anulada
+                            </span>
+                          ) : null}
+                        </p>
+                        <p
+                          className={`text-sm font-bold tabular-nums ${
+                            ticket.status === "voided"
+                              ? "text-red-700 line-through"
+                              : "text-stone-900"
+                          }`}
+                        >
+                          {formatCents(ticket.totalCents)}
+                        </p>
+                      </div>
+                      <p className="mt-1 text-xs text-stone-500">
+                        {new Intl.DateTimeFormat("es-MX", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                          timeZone: APP_TIME_ZONE,
+                        }).format(new Date(ticket.soldAtUtc))}{" "}
+                        · {PAYMENT_LABEL[ticket.paymentMethod]}
+                      </p>
+                      {ticket.status === "voided" && ticket.voidReason ? (
+                        <p className="mt-1 text-xs font-semibold text-red-700">
+                          Anulada · {ticket.voidReason}
+                        </p>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              )
+            ) : orderedTickets.length === 0 ? (
               <p className="py-2 text-sm text-stone-600">Sin ventas.</p>
             ) : (
               <ul className="mt-2 divide-y divide-stone-100">
@@ -171,7 +241,7 @@ export function ReportsTab({
                 <li key={method} className="flex items-center justify-between py-2 text-sm">
                   <span className="text-stone-700">{PAYMENT_LABEL[method]}</span>
                   <span className="font-semibold tabular-nums text-stone-900">
-                    {formatCents(report.byPayment[method])}
+                    {formatCents(activeReport.byPayment[method])}
                   </span>
                 </li>
               ))}
@@ -180,7 +250,7 @@ export function ReportsTab({
 
           <CashForm
             key={cut?.recalculatedAtUtc ?? cut?.closedAtUtc ?? "nuevo"}
-            report={report}
+            report={activeReport}
             cut={cut}
             saving={saving}
             error={error}
@@ -195,13 +265,13 @@ export function ReportsTab({
 
           <details className="mt-4 rounded-2xl border border-stone-200 bg-white p-4">
             <summary className="flex min-h-12 cursor-pointer items-center text-sm font-bold text-stone-900">
-              Productos ({report.byProduct.length})
+              Productos ({activeReport.byProduct.length})
             </summary>
-            {report.byProduct.length === 0 ? (
+            {activeReport.byProduct.length === 0 ? (
               <p className="text-sm text-stone-600">Sin ventas.</p>
             ) : (
               <ul className="mt-2 divide-y divide-stone-100">
-                {report.byProduct.map((product) => (
+                {activeReport.byProduct.map((product) => (
                   <li
                     key={product.productId}
                     className="flex items-center justify-between gap-3 py-2 text-sm"
@@ -225,13 +295,13 @@ export function ReportsTab({
 
           <details className="mt-4 rounded-2xl border border-stone-200 bg-white p-4">
             <summary className="flex min-h-12 cursor-pointer items-center text-sm font-bold text-stone-900">
-              Categorías ({report.byCategory.length})
+              Categorías ({activeReport.byCategory.length})
             </summary>
-            {report.byCategory.length === 0 ? (
+            {activeReport.byCategory.length === 0 ? (
               <p className="text-sm text-stone-600">Sin ventas.</p>
             ) : (
               <ul className="mt-2 divide-y divide-stone-100">
-                {report.byCategory.map((category) => (
+                {activeReport.byCategory.map((category) => (
                   <li
                     key={category.name}
                     className="flex items-center justify-between py-2 text-sm"
@@ -248,7 +318,11 @@ export function ReportsTab({
 
           <section className="mt-4 rounded-2xl border border-stone-200 bg-white p-4">
             <h3 className="text-sm font-bold text-stone-900">Conciliación con el backend</h3>
-            {remoteLoading ? (
+            {reportSource === "remote" ? (
+              <p className="mt-2 text-sm text-stone-600">
+                Datos tomados del backend; este dispositivo no tiene ventas locales que conciliar.
+              </p>
+            ) : remoteLoading ? (
               <p className="mt-2 text-sm text-stone-600">Consultando…</p>
             ) : reconciliation === null ? (
               <p className="mt-2 text-sm text-stone-600">

@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ReportsTab } from "@/components/pos/ReportsTab";
 import type { Cents } from "@/types/catalog";
 import type { CashCut, DailyReport, RemoteDailyReport } from "@/types/report";
-import type { LocalTicket } from "@/types/sale";
+import type { HistoryTicket, LocalTicket } from "@/types/sale";
 
 const report: DailyReport = {
   businessDate: "2026-11-22",
@@ -65,6 +65,7 @@ interface RenderOptions {
   unsynced?: number;
   history?: CashCut[];
   remote?: RemoteDailyReport | null;
+  remoteTickets?: HistoryTicket[];
   remoteLoading?: boolean;
   loading?: boolean;
   saving?: boolean;
@@ -88,6 +89,7 @@ function renderTab(overrides: RenderOptions = {}) {
       unsynced={overrides.unsynced ?? 0}
       history={overrides.history ?? []}
       remote={remoteValue}
+      remoteTickets={overrides.remoteTickets ?? []}
       remoteLoading={overrides.remoteLoading ?? false}
       loading={overrides.loading ?? false}
       saving={overrides.saving ?? false}
@@ -146,6 +148,69 @@ describe("ReportsTab", () => {
 
     expect(screen.getByText("Backend")).toBeInTheDocument();
     expect(screen.getByTestId("reconciliation-difference")).toHaveTextContent("$201.75");
+  });
+
+  it("muestra el corte del backend cuando este dispositivo no tiene ventas locales", () => {
+    const emptyReport: DailyReport = {
+      ...report,
+      ticketCount: 0,
+      totalCents: 0 as Cents,
+      averageTicketCents: 0 as Cents,
+      byPayment: { cash: 0 as Cents, card: 0 as Cents, transfer: 0 as Cents },
+      byProduct: [],
+      byCategory: [],
+    };
+    const remoteWithData: RemoteDailyReport = {
+      business_date: "2026-11-22",
+      ticket_count: 1,
+      total: "440.00",
+      by_payment_method: { cash: "440.00", card: "0.00", transfer: "0.00" },
+      products: [
+        {
+          product_id: "prd-pollo",
+          sku: "POLLO",
+          name: "Pollo asado",
+          unit: "piece",
+          pieces: 2,
+          grams: 0,
+          total: "440.00",
+        },
+      ],
+      categories: [{ name: "Pollo fresco", total: "440.00" }],
+    };
+    const remoteTicket: HistoryTicket = {
+      clientOrderUuid: "44444444-4444-4444-8444-444444444444",
+      localFolio: null,
+      soldAtUtc: "2026-11-22T18:00:00Z",
+      businessDate: "2026-11-22",
+      paymentMethod: "cash",
+      lines: [],
+      totalCents: 44000 as Cents,
+      status: "confirmed",
+      source: "remote",
+    };
+
+    renderTab({
+      report: emptyReport,
+      remote: remoteWithData,
+      remoteTickets: [remoteTicket],
+    });
+
+    expect(
+      screen.getByText(
+        "Mostrando el corte con las ventas sincronizadas del backend; este dispositivo no tiene ventas locales de este día.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText("$440.00").length).toBeGreaterThan(0);
+    expect(screen.getByText(/Venta 44444444/)).toBeInTheDocument();
+    expect(screen.getByText("Pollo asado")).toBeInTheDocument();
+    expect(screen.getByText("Pollo fresco")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Anular" })).not.toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Datos tomados del backend; este dispositivo no tiene ventas locales que conciliar.",
+      ),
+    ).toBeInTheDocument();
   });
 
   it("no bloquea el corte si el backend no responde", () => {

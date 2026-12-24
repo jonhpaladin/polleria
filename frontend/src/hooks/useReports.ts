@@ -8,18 +8,29 @@ import {
   readCashCut,
   saveCashCut,
 } from "@/lib/reportRepository";
-import { buildCashCut, buildDailyReport, parseCashAmount } from "@/lib/reports";
+import { fromRemoteSale } from "@/lib/historyRepository";
+import {
+  buildCashCut,
+  buildDailyReport,
+  parseCashAmount,
+  resolveDailyReport,
+} from "@/lib/reports";
 import { fetchDailyReport } from "@/lib/reportsApi";
+import {
+  fetchRemoteSales,
+  type RemoteSalesResult,
+} from "@/lib/salesHistoryApi";
 import { voidTicket } from "@/lib/ticketRepository";
 import type { CashCut, DailyReport, RemoteDailyReport } from "@/types/report";
 import type { Cents } from "@/types/catalog";
-import type { LocalTicket } from "@/types/sale";
+import type { HistoryTicket, LocalTicket } from "@/types/sale";
 
 export interface UseReportsOptions {
   businessDate: string | null;
   active: boolean;
   db?: PolleriaDb;
   fetchReport?: (businessDate: string) => Promise<RemoteDailyReport | null>;
+  fetchSales?: (from: string, to: string) => Promise<RemoteSalesResult>;
 }
 
 export interface UseReportsResult {
@@ -29,6 +40,7 @@ export interface UseReportsResult {
   unsynced: number;
   history: CashCut[];
   remote: RemoteDailyReport | null;
+  remoteTickets: HistoryTicket[];
   remoteLoading: boolean;
   loading: boolean;
   saving: boolean;
@@ -49,6 +61,9 @@ export function useReports(options: UseReportsOptions): UseReportsResult {
     fetchReport:
       options.fetchReport ??
       ((date: string) => fetchDailyReport(date)),
+    fetchSales:
+      options.fetchSales ??
+      ((from: string, to: string) => fetchRemoteSales(from, to)),
   }));
   const [report, setReport] = useState<DailyReport | null>(null);
   const [tickets, setTickets] = useState<LocalTicket[]>([]);
@@ -56,6 +71,7 @@ export function useReports(options: UseReportsOptions): UseReportsResult {
   const [unsynced, setUnsynced] = useState(0);
   const [history, setHistory] = useState<CashCut[]>([]);
   const [remote, setRemote] = useState<RemoteDailyReport | null>(null);
+  const [remoteTickets, setRemoteTickets] = useState<HistoryTicket[]>([]);
   const [remoteLoading, setRemoteLoading] = useState(false);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -67,9 +83,15 @@ export function useReports(options: UseReportsOptions): UseReportsResult {
     async (date: string) => {
       const request = ++remoteRequest.current;
       setRemoteLoading(true);
-      const result = await deps.fetchReport(date);
+      const [result, salesResult] = await Promise.all([
+        deps.fetchReport(date),
+        deps.fetchSales(date, date),
+      ]);
       if (request !== remoteRequest.current) return;
       setRemote(result);
+      setRemoteTickets(
+        salesResult.error === null ? salesResult.sales.map(fromRemoteSale) : [],
+      );
       setRemoteLoading(false);
     },
     [deps],
@@ -80,6 +102,7 @@ export function useReports(options: UseReportsOptions): UseReportsResult {
       setLoading(true);
       setError(null);
       setRemote(null);
+      setRemoteTickets([]);
       try {
         const dayTickets = await listTicketsByBusinessDate(deps.db, date);
         const nextReport = buildDailyReport(dayTickets, date);
@@ -118,6 +141,7 @@ export function useReports(options: UseReportsOptions): UseReportsResult {
       if (!report || report.businessDate !== businessDate || !businessDate || saving) {
         return false;
       }
+      const effectiveReport = resolveDailyReport(report, remote).report;
       let openingCents: Cents;
       let countedCents: Cents;
       try {
@@ -131,7 +155,7 @@ export function useReports(options: UseReportsOptions): UseReportsResult {
       setError(null);
       try {
         const nextCut = buildCashCut(
-          report,
+          effectiveReport,
           openingCents,
           countedCents,
           new Date(),
@@ -149,7 +173,7 @@ export function useReports(options: UseReportsOptions): UseReportsResult {
         setSaving(false);
       }
     },
-    [report, businessDate, saving, cut, deps.db],
+    [report, remote, businessDate, saving, cut, deps.db],
   );
 
   const reload = useCallback(() => setReloadToken((token) => token + 1), []);
@@ -183,6 +207,7 @@ export function useReports(options: UseReportsOptions): UseReportsResult {
     unsynced,
     history,
     remote,
+    remoteTickets,
     remoteLoading,
     loading: isLoading,
     saving,
