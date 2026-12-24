@@ -2,15 +2,15 @@
 Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo que ya no te aporte
 
 ## Estado actual (2026-12-23)
-- Specs 001…013 cerradas; 014, 017, 018, 020 y 021 activas; 019 planificada; 015 y 016 cerradas; 010 condicional.
+- Specs 001…013 cerradas; 014, 017, 018, 020, 021 y 022 activas; 019 planificada; 015 y 016 cerradas; 010 condicional.
 - 009 cerrada: impresión 58 mm con fallback `window.print()`; en campo se usa RawBT/SPP.
 - 003/017: 35 WebP 512×512 precacheadas para 35 productos activos; 1.64 MB; 0 respaldos; sin bebidas.
 - 013 validada por el dueño: historial local por rango, búsqueda por folio y CSV con anuladas.
 - 008: administración de precios, clave del local y RLS desplegadas; `DEVICE_KEY` en Render; `ADMIN_KEY` eliminada por 016.
 - Catálogo real con 35 productos activos y precios de la lista del dueño (2026-12-16); 20 inactivos.
 - Desplegado: API `https://polleria-api-homu.onrender.com` y PWA `https://polleria-q84.pages.dev`; CORS exige orígenes exactos.
-- Tests: backend 64 passed + 4 skipped; frontend 334 passed en 52 archivos; `ruff`, `lint`, `typecheck`, `build`, `seed:check` e `images:check` verdes.
-- Supabase con `0001`…`0004`; RLS activo y `anon`/`authenticated` sin permisos.
+- Tests: backend 70 passed + 4 skipped; frontend 343 passed en 54 archivos; `ruff`, `lint`, `typecheck`, `build`, `seed:check` e `images:check` verdes.
+- Supabase con `0001`…`0005`; RLS activo y `anon`/`authenticated` sin permisos.
 
 ## Decisiones
 - **Outbox local-first:** el celular cobra sin red; el mismo UUID no duplica el ticket.
@@ -34,13 +34,14 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Cola Dexie v5 `printJobs` con `pending/printing/printed/failed/uncertain`; incierto no auto.
 - `/printer-test` y `docs/impresoras-009.md`; prueba física cubierta por 015.
 
-## Specs activas 014/017/018/020/021 y cierres 015/016
+## Specs activas 014/017/018/020/021/022 y cierres 015/016
 - 014: precios móviles, tope $300 y logo; falta validación visual del dueño.
 - 015/016 cerradas: IM.14 imprime por RawBT (SPP); BLE oculto, “Impresora lista (RawBT)”, acentos cp858, contador limpio y `/admin/*` sin clave; riesgo en `docs/seguridad.md`.
 - 017: catálogo de 35 productos con lista del dueño (Salsas $60/kg, papas por kilo, Mole único, empanadas de rajas), 35 imágenes y 0 respaldos; falta validar.
 - 018: peso editable 1–20 kg en gramos enteros y dirección «Porvenir 275» en ticket; falta validar.
 - 020: historial consulta `GET /sales` y fusiona ventas remotas por UUID corto; sin cambios de Dexie/outbox; falta validar en laptop.
-- 021 fase A: `/sync`, `/sales` y `/reports/daily` abiertos sin clave temporalmente; anulación sigue con `DEVICE_KEY`; fase B (token automático) espera confirmación y respaldo.
+- 021 fase A: `/sync`, `/sales`, `/reports/daily` y `/daily-prices` abiertos sin clave temporalmente; anulación sigue con `DEVICE_KEY`; fase B (token automático) espera confirmación y respaldo.
+- 022: precios del día se respaldan automáticamente en `daily_prices` (migración 0005); edición local pendiente gana, si no hay edición remota gana; manual JSON sigue incluyéndolos; falta validar.
 - 019: sucursales planificada (3 dispositivos fijos, precios/ventas aislados); faltan direcciones 2 y 3.
 
 ## Próximos pasos

@@ -26,10 +26,12 @@ sus dudas estén resueltas; aquí solo se fija el orden y el porqué.
 | 019 | `019-sucursales` | 3 sucursales con dispositivo fijo, precios y ventas aisladas | 004, 006, 008, 011, 013, 017 | planificada (2026-12-17); datos faltantes |
 | 020 | `020-historial-remoto` | Historial que consulta automáticamente ventas sincronizadas | 004, 008, 013, 017 | activa (2026-12-17); falta validación en campo |
 | 021 | `021-sincronizacion-automatica` | Hotfix de sync sin clave y registro automático de dispositivo | 004, 008, 019, 020 | activa (2026-12-23); fase A hecha, fase B pendiente |
+| 022 | `022-respaldo-precios-dia` | Respaldo automático de precios del día en Supabase | 002, 008, 014, 017, 021 | activa (2026-12-23); falta validar en campo |
 
 Orden de trabajo: **003 imágenes y 009 impresión cerradas (2026-11-26)**; **014 responsive, 017
-catálogo, 018 hotfix de peso/ticket y 020 historial remoto en curso**; **015 y 016 cerradas
-(2026-12-15)**; 019 sucursales planificada; 010 multidispositivo queda condicional.
+catálogo, 018 hotfix de peso/ticket, 020 historial remoto, 021 sincronización y 022 respaldo de
+precios en curso**; **015 y 016 cerradas (2026-12-15)**; 019 sucursales planificada; 010
+multidispositivo queda condicional.
 
 ## 002 — Venta offline
 
@@ -283,6 +285,14 @@ de otros dispositivos con las locales del historial, sin descargar respaldos JSO
 
 **Decisiones**: no cambia Dexie, outbox ni `/sync`; las ventas remotas se muestran por UUID corto
 (no tienen folio local en el backend), con etiqueta «Sincronizada» y sin reimpresión remota.
+
+## 022 — Respaldo automático de precios del día
+
+**Estado**: activa (2026-12-23); implementada, falta validación en campo.
+
+**Objetivo**: subir automáticamente a Supabase la hoja de precios de cada día y aplicarla en
+otro dispositivo cuando no haya ediciones locales pendientes. La tabla `daily_prices` se creó
+con la migración `0005_daily_prices`; el respaldo manual JSON sigue incluyendo `dailyPrices`.
 
 ## 018 — Hotfix de peso editable y dirección del ticket
 

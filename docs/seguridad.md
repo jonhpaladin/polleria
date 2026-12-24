@@ -7,8 +7,9 @@ el repo, en la PWA ni en este documento.
 
 Se aplicó directamente en Supabase:
 
-- RLS habilitado en las 7 tablas de `public` (`categories`, `products`, `product_prices`,
-  `catalog_meta`, `sales`, `sale_lines`, `alembic_version`).
+- RLS habilitado en las 8 tablas de negocio de `public` (`categories`, `products`,
+  `product_prices`, `catalog_meta`, `sales`, `sale_lines`, `daily_prices` y
+  `alembic_version`).
 - `anon` y `authenticated` ya no tienen ningún permiso: no pueden leer, insertar, borrar ni
   truncar.
 - La API sigue funcionando porque usa otro rol de base; se verificó `GET /catalog` y
@@ -41,11 +42,12 @@ En Render → el servicio de la API → Environment, conserva:
 | `DEVICE_KEY` | Clave del local para anulaciones (y compatibilidad temporal) | `python -c "import secrets; print(secrets.token_urlsafe(32))"` |
 
 - Guarda la clave en un gestor de contraseñas.
-- **Hotfix temporal de la spec 021 (2026-12-23):** `POST /sync`, `GET /sales` y
-  `GET /reports/daily` aceptan peticiones sin clave mientras los dispositivos se actualizan;
-  `POST /sales/{uuid}/void` sigue exigiendo `X-Device-Key`. La fase B de 021 reemplaza esto por
-  registro automático de dispositivo y retira la apertura temporal después de respaldar la base
-  y confirmar que las ventas pendientes ya llegaron a Supabase.
+- **Hotfix temporal de la spec 021 (2026-12-23):** `POST /sync`, `GET /sales`,
+  `GET /reports/daily` y `GET/PUT /daily-prices/*` aceptan peticiones sin clave mientras los
+  dispositivos se actualizan; `POST /sales/{uuid}/void` sigue exigiendo `X-Device-Key`. La
+  fase B de 021 reemplaza esto por registro automático de dispositivo y retira la apertura
+  temporal después de respaldar la base y confirmar que las ventas pendientes ya llegaron a
+  Supabase.
 - **`ADMIN_KEY` ya no se usa** (decisión del dueño, spec 016): `/admin/*` quedó abierto para
   editar el catálogo desde el engrane sin clave. Cualquiera que conozca la URL de la API puede
   modificar precios; si se quiere volver a proteger, hay que restaurar `require_admin`, el
