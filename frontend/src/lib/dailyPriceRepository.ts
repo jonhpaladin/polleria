@@ -23,6 +23,36 @@ function catalogVersionKey(date: string): string {
   return `dailyPricesCatalog:${date}`;
 }
 
+function editedKey(date: string): string {
+  return `dailyPricesEdited:${date}`;
+}
+
+export async function readDailyPriceRows(
+  db: PolleriaDb,
+  date: string,
+): Promise<DailyPrice[]> {
+  return db.dailyPrices.where("businessDate").equals(date).toArray();
+}
+
+export async function hasLocalDailyPriceEdit(db: PolleriaDb, date: string): Promise<boolean> {
+  return (await db.meta.get(editedKey(date))) !== undefined;
+}
+
+export async function clearLocalDailyPriceEdit(db: PolleriaDb, date: string): Promise<void> {
+  await db.meta.delete(editedKey(date));
+}
+
+export async function replaceDailyPriceRows(
+  db: PolleriaDb,
+  date: string,
+  rows: readonly DailyPrice[],
+): Promise<void> {
+  await db.transaction("rw", db.dailyPrices, async () => {
+    await db.dailyPrices.where("businessDate").equals(date).delete();
+    if (rows.length > 0) await db.dailyPrices.bulkPut([...rows]);
+  });
+}
+
 export async function openDailyPrices(
   catalog: Catalog,
   now = new Date(),
@@ -45,6 +75,7 @@ export async function openDailyPrices(
         key: catalogVersionKey(date),
         value: { updatedAt: catalog.updatedAt },
       });
+      await db.meta.put({ key: editedKey(date), value: { updatedAt: updatedAtUtc } });
       return { rows: sortRows(rows, catalog), saved: true, businessDate: date };
     }
 
@@ -85,6 +116,9 @@ export async function openDailyPrices(
       key: catalogVersionKey(date),
       value: { updatedAt: catalog.updatedAt },
     });
+    if (current.length > 0) {
+      await db.meta.put({ key: editedKey(date), value: { updatedAt: updatedAtUtc } });
+    }
     const merged = [
       ...current.filter((row) => !missingIds.has(row.productId)),
       ...added,
@@ -102,7 +136,7 @@ export async function saveDailyPriceDrafts(
 ): Promise<DailyPrice[]> {
   const byProduct = new Map(drafts.map((draft) => [draft.productId, draft]));
   const updatedAtUtc = now.toISOString();
-  return db.transaction("rw", db.dailyPrices, async () => {
+  return db.transaction("rw", db.dailyPrices, db.meta, async () => {
     const current = await db.dailyPrices.where("businessDate").equals(date).toArray();
     const rows = current.map((row) => {
       const draft = byProduct.get(row.productId);
@@ -118,6 +152,7 @@ export async function saveDailyPriceDrafts(
       };
     });
     await db.dailyPrices.bulkPut(rows);
+    await db.meta.put({ key: editedKey(date), value: { updatedAt: updatedAtUtc } });
     return sortRows(rows, catalog);
   });
 }

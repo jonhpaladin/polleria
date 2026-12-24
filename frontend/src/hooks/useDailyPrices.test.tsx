@@ -13,6 +13,15 @@ vi.mock("@/lib/dailyPriceRepository", async (importOriginal) => {
   };
 });
 
+vi.mock("@/lib/dailyPriceSync", () => ({
+  syncDailyPrices: vi.fn(async (_catalog, _date, rows) => ({
+    rows,
+    status: "unchanged",
+    error: null,
+  })),
+  backupDailyPrices: vi.fn(async () => null),
+}));
+
 import { openDailyPrices, saveDailyPriceDrafts } from "@/lib/dailyPriceRepository";
 
 const catalog = makeCatalog();

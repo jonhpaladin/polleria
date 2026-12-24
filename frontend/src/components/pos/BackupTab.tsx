@@ -101,7 +101,8 @@ export function BackupTab({ db }: BackupTabProps) {
         </h2>
         <p className="mt-1 text-sm text-stone-600">
           Los cortes y las ventas pendientes solo viven en esta tablet. Descarga un respaldo y
-          guárdalo en un lugar privado.
+          guárdalo en un lugar privado; las ventas y los precios del día también se respaldan
+          automáticamente en la nube.
         </p>
       </div>
 
@@ -133,7 +134,8 @@ export function BackupTab({ db }: BackupTabProps) {
           {working ? "Generando…" : "Descargar respaldo"}
         </button>
         <p className="mt-2 text-xs text-stone-500">
-          El archivo contiene ventas y cortes; no incluye el catálogo ni las claves del local.
+          El archivo contiene ventas, cortes y hojas de precios del día; no incluye el catálogo ni
+          las claves del local.
         </p>
       </div>
 

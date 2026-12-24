@@ -167,7 +167,8 @@ export function DailyPricesTab({
             {businessDate ?? "Hoy"}
           </h2>
           <p className="mt-1 text-sm text-stone-600">
-            Se copian del último día disponible; edita solo lo que cambió.
+            Se copian del último día disponible y se respaldan automáticamente; edita solo lo
+            que cambió.
           </p>
         </div>
         <button

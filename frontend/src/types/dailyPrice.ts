@@ -19,3 +19,17 @@ export interface DailyPriceDraft {
   promotion: string;
   wholesale: string;
 }
+
+export interface RemoteDailyPriceRow {
+  product_id: string;
+  unit: Unit;
+  normal_price: string;
+  promotion_price: string | null;
+  wholesale_price: string | null;
+  updated_at_utc: string;
+}
+
+export interface RemoteDailyPriceSheet {
+  business_date: string;
+  rows: RemoteDailyPriceRow[];
+}
