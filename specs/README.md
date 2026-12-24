@@ -29,6 +29,7 @@ sus dudas estén resueltas; aquí solo se fija el orden y el porqué.
 | 022 | `022-respaldo-precios-dia` | Respaldo automático de precios del día en Supabase | 002, 008, 014, 017, 021 | activa (2026-12-23); falta validar en campo |
 | 023 | `023-corte-remoto` | Corte del día con datos sincronizados del backend en otro dispositivo | 006, 020, 021, 022 | activa (2026-12-23); falta validar en campo |
 | 024 | `024-impresion-corte-dia` | Imprimir resumen del corte y todos los tickets del día en RawBT | 006, 009, 015, 020, 023 | activa (2026-12-23); falta validar en campo |
+| 025 | `025-grafica-ventas-historial` | Gráfica de ventas por día según el rango del Historial | 013, 020, 023 | activa (2026-12-24); falta validar en campo |
 
 Orden de trabajo: **003 imágenes y 009 impresión cerradas (2026-11-26)**; **014 responsive, 017
 catálogo, 018 hotfix de peso/ticket, 020 historial remoto, 021 sincronización y 022 respaldo de
@@ -287,6 +288,13 @@ de otros dispositivos con las locales del historial, sin descargar respaldos JSO
 
 **Decisiones**: no cambia Dexie, outbox ni `/sync`; las ventas remotas se muestran por UUID corto
 (no tienen folio local en el backend), con etiqueta «Sincronizada» y sin reimpresión remota.
+
+## 025 — Gráfica de ventas por día en el Historial
+
+**Estado**: activa (2026-12-24); implementada, falta validar en campo.
+
+**Objetivo**: gráfica nativa de barras con las ventas activas por día del rango elegido en el
+Historial, usando ventas locales y sincronizadas; muestra días en cero, máximo y días con ventas.
 
 ## 024 — Impresión de todos los tickets y corte del día
 
