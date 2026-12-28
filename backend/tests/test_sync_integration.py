@@ -40,8 +40,8 @@ async def test_sync_does_not_duplicate_a_sale_in_postgres() -> None:
     try:
         async with factory() as session:
             repository = SqlSaleRepository(session)
-            first_created, first_received = await repository.record(ticket)
-            second_created, second_received = await repository.record(ticket)
+            first_created, first_received = await repository.record(ticket, "tlaquepaque")
+            second_created, second_received = await repository.record(ticket, "tlaquepaque")
             sale_count = (
                 await session.execute(
                     select(func.count())
@@ -83,10 +83,16 @@ async def test_void_excludes_the_sale_from_the_daily_report() -> None:
     try:
         async with factory() as session:
             sales = SqlSaleRepository(session)
-            await sales.record(ticket)
-            first = await sales.void(str(ticket.client_order_uuid), "Cobro incorrecto")
-            second = await sales.void(str(ticket.client_order_uuid), "Otro motivo")
-            report = await SqlReportRepository(session).daily_report(date(2026, 12, 31))
+            await sales.record(ticket, "tlaquepaque")
+            first = await sales.void(
+                str(ticket.client_order_uuid), "Cobro incorrecto", "tlaquepaque"
+            )
+            second = await sales.void(
+                str(ticket.client_order_uuid), "Otro motivo", "tlaquepaque"
+            )
+            report = await SqlReportRepository(session).daily_report(
+                date(2026, 12, 31), "tlaquepaque"
+            )
     finally:
         await engine.dispose()
 

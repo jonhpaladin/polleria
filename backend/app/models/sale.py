@@ -38,10 +38,13 @@ class Sale(Base):
             "AND length(void_reason) BETWEEN 3 AND 200)",
             name="sales_void_consistent",
         ),
-        Index("sales_business_date_idx", "business_date"),
+        Index("sales_branch_business_date_idx", "branch_id", "business_date"),
     )
 
     client_order_uuid: Mapped[str] = mapped_column(Text, primary_key=True)
+    branch_id: Mapped[str] = mapped_column(
+        Text, ForeignKey("branches.id", ondelete="RESTRICT"), nullable=False
+    )
     schema_version: Mapped[int] = mapped_column(SmallInteger, nullable=False)
     sold_at_utc: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     business_date: Mapped[date] = mapped_column(Date, nullable=False)

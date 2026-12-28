@@ -1,7 +1,9 @@
 import { useState } from "react";
 
 import { useBackup } from "@/hooks/useBackup";
-import { validateBackup } from "@/lib/backup";
+import { currentBranch } from "@/lib/auth";
+import { BRANCH_OPTIONS } from "@/lib/branch";
+import { BackupBranchMismatchError, validateBackup } from "@/lib/backup";
 import { isBackupOverdue } from "@/lib/backupStatus";
 import { APP_TIME_ZONE } from "@/lib/dailyPrices";
 import type { PolleriaDb } from "@/lib/db";
@@ -30,8 +32,14 @@ function restoreSummary(result: RestoreResult): string {
 }
 
 /** Respaldo y restauración de los datos que solo viven en este dispositivo. */
+function branchName(branchId: string | undefined): string {
+  if (!branchId) return "Tlaquepaque (respaldo anterior)";
+  return BRANCH_OPTIONS.find((branch) => branch.id === branchId)?.name ?? branchId;
+}
+
 export function BackupTab({ db }: BackupTabProps) {
   const backup = useBackup(db);
+  const activeBranch = currentBranch();
   const [pending, setPending] = useState<BackupPayload | null>(null);
   const [result, setResult] = useState<RestoreResult | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -87,7 +95,11 @@ export function BackupTab({ db }: BackupTabProps) {
       setMessage("Respaldo restaurado. No se borró ningún dato existente.");
     } catch (cause: unknown) {
       console.warn("BACKUP_RESTORE_FAILED", cause);
-      setError("No se pudo restaurar. Los datos actuales quedaron intactos.");
+      setError(
+        cause instanceof BackupBranchMismatchError
+          ? cause.message
+          : "No se pudo restaurar. Los datos actuales quedaron intactos.",
+      );
     } finally {
       setWorking(false);
     }
@@ -103,6 +115,10 @@ export function BackupTab({ db }: BackupTabProps) {
           Los cortes y las ventas pendientes solo viven en esta tablet. Descarga un respaldo y
           guárdalo en un lugar privado; las ventas y los precios del día también se respaldan
           automáticamente en la nube.
+        </p>
+        <p className="mt-2 rounded-lg bg-stone-100 px-3 py-2 text-xs font-semibold text-stone-700">
+          Sucursal de este respaldo: {activeBranch?.name ?? "Tlaquepaque"}. Un respaldo de otra
+          sucursal no se puede restaurar aquí.
         </p>
       </div>
 
@@ -166,7 +182,7 @@ export function BackupTab({ db }: BackupTabProps) {
         {pending ? (
           <div className="mt-3 space-y-2 rounded-lg bg-cream-50 p-3">
             <p className="text-sm font-semibold">
-              Respaldo del {formatMoment(pending.exportedAt)}
+              Respaldo del {formatMoment(pending.exportedAt)} · {branchName(pending.branchId)}
             </p>
             <p className="text-sm text-stone-600">
               {pending.counts.tickets} tickets · {pending.counts.outbox} pendientes ·{" "}

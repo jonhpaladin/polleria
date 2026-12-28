@@ -92,6 +92,7 @@ def test_daily_report_uses_the_injected_repository(
     client.get("/reports/daily", params={"business_date": "2026-11-14"})
 
     assert fake_report_repository.requested == date(2026, 11, 14)
+    assert fake_report_repository.requested_branch == "tlaquepaque"
 
 
 def test_build_daily_report_excludes_voided_sales() -> None:

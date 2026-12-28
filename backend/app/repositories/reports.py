@@ -71,14 +71,17 @@ class SqlReportRepository:
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
-    async def daily_report(self, business_date: date) -> DailyReportOut:
-        sales = (
-            await self._session.scalars(
-                select(Sale)
-                .where(Sale.business_date == business_date)
-                .where(Sale.voided_at_utc.is_(None))
-                .options(selectinload(Sale.lines))
-                .order_by(Sale.sold_at_utc)
-            )
-        ).all()
+    async def daily_report(
+        self, business_date: date, branch_id: str | None = None
+    ) -> DailyReportOut:
+        statement = (
+            select(Sale)
+            .where(Sale.business_date == business_date)
+            .where(Sale.voided_at_utc.is_(None))
+            .options(selectinload(Sale.lines))
+            .order_by(Sale.sold_at_utc)
+        )
+        if branch_id is not None:
+            statement = statement.where(Sale.branch_id == branch_id)
+        sales = (await self._session.scalars(statement)).all()
         return build_daily_report(sales, business_date)

@@ -23,14 +23,23 @@ export function openRawBtBytes(bytes: Uint8Array): void {
   window.location.href = buildRawBtUrl(bytes);
 }
 
+export interface RawBtBranchHeader {
+  branchName?: string;
+  branchAddress?: string;
+}
+
 /** Abre RawBT con ESC/POS crudo; RawBT se encarga del Bluetooth clásico (SPP). */
 export function openRawBt(
   ticket: PrintTicket,
   codepage: PrinterCodepage = "auto",
+  branch: RawBtBranchHeader = {},
 ): void {
-  openRawBtBytes(buildTicket(ticket, { codepage }));
+  openRawBtBytes(buildTicket(ticket, { codepage, ...branch }));
 }
 
-export function openRawBtDiagnostic(codepage: PrinterCodepage = "auto"): void {
-  openRawBt(buildDiagnosticTicket(), codepage);
+export function openRawBtDiagnostic(
+  codepage: PrinterCodepage = "auto",
+  branch: RawBtBranchHeader = {},
+): void {
+  openRawBt(buildDiagnosticTicket(), codepage, branch);
 }

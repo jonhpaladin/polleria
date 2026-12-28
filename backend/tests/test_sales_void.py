@@ -2,18 +2,19 @@
 
 from fastapi.testclient import TestClient
 
-from tests.conftest import FakeSaleRepository
+from tests.conftest import ADMIN_USER, FakeSaleRepository, act_as
 from tests.test_sync import UUID, ticket_payload
 
 DEVICE_HEADERS = {"X-Device-Key": "local-secreta"}
 
 
-def test_void_requires_the_device_key(secured_client: TestClient) -> None:
+def test_void_rejects_admin_and_requires_branch_session(secured_client: TestClient) -> None:
+    act_as(secured_client, ADMIN_USER)
     response = secured_client.post(
         f"/sales/{UUID}/void", json={"reason": "Cobro incorrecto"}
     )
 
-    assert response.status_code == 401
+    assert response.status_code == 403
 
 
 def test_void_returns_404_for_an_unknown_sale(secured_client: TestClient) -> None:

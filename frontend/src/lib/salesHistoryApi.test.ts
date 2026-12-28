@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { clearDeviceKey, setDeviceKey } from "@/lib/deviceKey";
+import { clearSession, saveSession } from "@/lib/auth";
 import { fetchRemoteSales } from "@/lib/salesHistoryApi";
 
 const body = {
@@ -43,13 +43,24 @@ function jsonResponse(payload: unknown, status = 200): Response {
   } as Response;
 }
 
+const session = {
+  token: "token-tlaquepaque",
+  expiresAt: "2099-01-01T00:00:00Z",
+  user: {
+    username: "tlaquepaque",
+    role: "branch" as const,
+    branchId: "tlaquepaque",
+    branch: { id: "tlaquepaque", name: "Tlaquepaque", address: "Porvenir 275" },
+  },
+};
+
 afterEach(() => {
-  clearDeviceKey();
+  clearSession();
 });
 
 describe("fetchRemoteSales", () => {
-  it("consulta el historial sincronizado y envía la clave del local", async () => {
-    setDeviceKey("local-secreta");
+  it("consulta el historial sincronizado con la sesión Bearer", async () => {
+    saveSession(session);
     const fetchImpl = vi.fn(async () => jsonResponse(body));
 
     const result = await fetchRemoteSales("2026-11-21", "2026-11-22", {
@@ -60,10 +71,10 @@ describe("fetchRemoteSales", () => {
     expect(result).toEqual({ sales: body.sales, error: null });
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("http://api.test/sales?from=2026-11-21&to=2026-11-22");
-    expect(init.headers).toMatchObject({ "X-Device-Key": "local-secreta" });
+    expect(init.headers).toMatchObject({ Authorization: "Bearer token-tlaquepaque" });
   });
 
-  it("distingue la falta de clave de un fallo de red", async () => {
+  it("distingue la falta de sesión de un fallo de red", async () => {
     const unauthorized = vi.fn(async () => jsonResponse({ detail: "Clave inválida" }, 401));
 
     await expect(

@@ -3,7 +3,7 @@
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import CheckConstraint, Date, DateTime, Numeric, Text
+from sqlalchemy import CheckConstraint, Date, DateTime, ForeignKey, Numeric, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.catalog import Base
@@ -22,6 +22,9 @@ class DailyPriceRow(Base):
         ),
     )
 
+    branch_id: Mapped[str] = mapped_column(
+        Text, ForeignKey("branches.id", ondelete="RESTRICT"), primary_key=True
+    )
     business_date: Mapped[date] = mapped_column(Date, primary_key=True)
     product_id: Mapped[str] = mapped_column(Text, primary_key=True)
     unit: Mapped[str] = mapped_column(Text, nullable=False)

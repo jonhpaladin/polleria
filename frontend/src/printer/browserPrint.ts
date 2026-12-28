@@ -1,3 +1,4 @@
+import { currentBranch } from "@/lib/auth";
 import { formatCents } from "@/lib/money";
 import type { PrintTicket } from "@/types/print";
 import {
@@ -17,8 +18,11 @@ function escapeHtml(value: string): string {
 }
 
 function ticketText(ticket: PrintTicket): string {
+  const branch = currentBranch();
   const lines: string[] = [
     "POLLERÍA EL WERO",
+    branch?.name ?? "Tlaquepaque",
+    branch?.address ?? "Porvenir 275",
     "Pollo y complementos",
     "",
     ticket.folioLabel ?? `Folio #${ticket.localFolio}`,

@@ -13,6 +13,8 @@ export interface UseSyncOptions {
   post?: (payload: TicketWire) => Promise<unknown>;
   postVoid?: (clientOrderUuid: string, reason: string) => Promise<unknown>;
   pollMs?: number;
+  /** Sucursal activa; evita drenar pendientes de otra sucursal. */
+  branchId?: string;
 }
 
 export interface UseSyncResult {
@@ -31,7 +33,7 @@ export interface UseSyncResult {
  * cobrar y cada `pollMs`. Nunca se espera desde el cobro (P1).
  */
 export function useSync(options: UseSyncOptions): UseSyncResult {
-  const { online, pollMs = 30_000 } = options;
+  const { online, pollMs = 30_000, branchId } = options;
   const [deps] = useState(() => ({
     db: options.db ?? getDb(),
     post: options.post ?? ((payload: TicketWire) => postTicket(payload)),
@@ -61,12 +63,12 @@ export function useSync(options: UseSyncOptions): UseSyncResult {
       const voidSummary = await drainVoids({ db: deps.db, post: deps.voidPost });
       const summary = voidSummary.auth
         ? { synced: 0, retried: 0, failed: 0, auth: true }
-        : await drainOutbox({ db: deps.db, post: deps.post });
+        : await drainOutbox({ db: deps.db, post: deps.post, branchId });
       const auth = voidSummary.auth || summary.auth;
       setAuthRequired(auth);
       setLastError(
         auth
-          ? "Falta la clave del local o es incorrecta."
+          ? "La sesión venció o fue revocada. Inicia sesión de nuevo."
           : voidSummary.failed + summary.retried > 0
             ? "No se pudo contactar la API; se reintentará solo."
             : null,
@@ -79,7 +81,7 @@ export function useSync(options: UseSyncOptions): UseSyncResult {
       setSyncing(false);
       await refresh();
     }
-  }, [deps, refresh]);
+  }, [deps, refresh, branchId]);
 
   const retryFailed = useCallback(async () => {
     await retryFailedOutbox(deps.db);

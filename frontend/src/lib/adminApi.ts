@@ -1,3 +1,4 @@
+import { authBlocked, authHeaders, getSession, notifyAuthRequired } from "@/lib/auth";
 import { validateCatalogPayload } from "@/lib/catalog";
 import type { Catalog, PriceTier } from "@/types/catalog";
 
@@ -33,6 +34,14 @@ export interface AdminRequestOptions {
   baseUrl?: string;
   timeoutMs?: number;
   fetchImpl?: typeof fetch;
+  /** Solo admin: sucursal objetivo; los usuarios de sucursal no lo envían. */
+  branchId?: string | null;
+}
+
+function withBranchQuery(path: string, branchId?: string | null): string {
+  if (!branchId) return path;
+  const separator = path.includes("?") ? "&" : "?";
+  return `${path}${separator}branch_id=${encodeURIComponent(branchId)}`;
 }
 
 async function adminRequest(
@@ -44,21 +53,30 @@ async function adminRequest(
     baseUrl = DEFAULT_BASE_URL,
     timeoutMs = DEFAULT_TIMEOUT_MS,
     fetchImpl = fetch,
+    branchId = null,
   } = options;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
+    if (authBlocked()) {
+      notifyAuthRequired();
+      throw new AdminApiError("HTTP", "La sesión venció; inicia sesión de nuevo.", 401);
+    }
     let response: Response;
     try {
-      response = await fetchImpl(`${baseUrl.replace(/\/+$/, "")}${path}`, {
-        ...init,
-        signal: controller.signal,
-        headers: {
-          Accept: "application/json",
-          ...init.headers,
+      response = await fetchImpl(
+        `${baseUrl.replace(/\/+$/, "")}${withBranchQuery(path, branchId)}`,
+        {
+          ...init,
+          signal: controller.signal,
+          headers: {
+            Accept: "application/json",
+            ...authHeaders(),
+            ...init.headers,
+          },
         },
-      });
+      );
     } catch {
       if (controller.signal.aborted) {
         throw new AdminApiError("TIMEOUT", `La API no respondió en ${timeoutMs / 1000} s`);
@@ -67,6 +85,7 @@ async function adminRequest(
     }
 
     if (!response.ok) {
+      if (response.status === 401 && getSession()) notifyAuthRequired();
       throw new AdminApiError("HTTP", `La API respondió ${response.status}`, response.status);
     }
 
@@ -80,7 +99,7 @@ async function adminRequest(
   }
 }
 
-/** Catálogo completo, incluidos los productos inactivos. */
+/** Catálogo completo de una sucursal, incluidos los productos inactivos. */
 export async function fetchAdminCatalog(
   options: AdminRequestOptions = {},
 ): Promise<Catalog> {
@@ -92,7 +111,7 @@ export async function fetchAdminCatalog(
   return result.catalog;
 }
 
-/** Guarda estado y/o precios; el backend avanza la versión del catálogo. */
+/** Guarda estado y/o precios de la sucursal seleccionada. */
 export async function updateAdminProduct(
   productId: string,
   update: AdminProductUpdate,

@@ -7,6 +7,7 @@ import {
   type AdminPriceInput,
   type AdminProductUpdate,
 } from "@/lib/adminApi";
+import { branchById } from "@/lib/branch";
 import { parseOptionalPrice } from "@/lib/dailyPrices";
 import { centsToDecimal } from "@/lib/money";
 import { hasVoidPin, isVoidPinFormat, setVoidPin } from "@/lib/voidPin";
@@ -15,7 +16,9 @@ import type { Catalog, PriceTier, Unit } from "@/types/catalog";
 interface AdminDialogProps {
   onClose: () => void;
   onPublished: () => void;
-  onConfigureDeviceKey: () => void;
+  /** Solo admin: sucursal objetivo. Los usuarios de sucursal editan la propia. */
+  branchId?: string | null;
+  isAdmin?: boolean;
 }
 
 interface DraftRow {
@@ -100,22 +103,22 @@ function buildPrices(row: DraftRow): AdminPriceInput[] {
 
 function errorMessage(error: unknown): string {
   if (error instanceof AdminApiError) {
-    if (error.status === 401) {
-      return "La API todavía pide la clave de administración; espera a que se publique el backend.";
-    }
+    if (error.status === 401) return "La sesión venció; inicia sesión de nuevo.";
+    if (error.status === 403) return "No tienes permiso para realizar ese cambio.";
     if (error.status === 429) return "Demasiados intentos. Espera un minuto.";
-    if (error.status === 503) return "La administración no está configurada en la API.";
     return error.message;
   }
   return error instanceof Error ? error.message : "No se pudieron guardar los cambios.";
 }
 
-/** Edición de precios y estado del catálogo; sin clave de administración (spec 016). */
+/** Edición de precios por sucursal y estado global (solo admin). */
 export function AdminDialog({
   onClose,
   onPublished,
-  onConfigureDeviceKey,
+  branchId = null,
+  isAdmin = false,
 }: AdminDialogProps) {
+  const selectedBranch = branchId ? branchById(branchId) : null;
   const [rows, setRows] = useState<DraftRow[]>([]);
   const [initial, setInitial] = useState<Map<string, DraftRow>>(new Map());
   const [busy, setBusy] = useState(false);
@@ -148,7 +151,7 @@ export function AdminDialog({
 
   useEffect(() => {
     let active = true;
-    void fetchAdminCatalog()
+    void fetchAdminCatalog({ branchId })
       .then((catalog) => {
         if (!active) return;
         applyCatalog(catalog);
@@ -163,7 +166,7 @@ export function AdminDialog({
     return () => {
       active = false;
     };
-  }, [applyCatalog]);
+  }, [applyCatalog, branchId]);
 
   function updateRow(productId: string, patch: Partial<DraftRow>) {
     setRows((current) =>
@@ -196,9 +199,9 @@ export function AdminDialog({
       }
 
       for (const item of updates) {
-        await updateAdminProduct(item.productId, item.update);
+        await updateAdminProduct(item.productId, item.update, { branchId });
       }
-      applyCatalog(await fetchAdminCatalog());
+      applyCatalog(await fetchAdminCatalog({ branchId }));
       setMessage(
         `Publicado: ${updates.length} producto(s). Las cajas lo recibirán en unos minutos.`,
       );
@@ -249,7 +252,9 @@ export function AdminDialog({
               Catálogo y precios
             </h2>
             <p className="text-xs text-stone-500">
-              Edita precios y estado. Los cambios se publican al instante.
+              {selectedBranch
+                ? `Precios de ${selectedBranch.name}. Los cambios se publican al instante.`
+                : "Edita precios de tu sucursal. Los cambios se publican al instante."}
             </p>
           </div>
           <button
@@ -284,12 +289,14 @@ export function AdminDialog({
                         <input
                           type="checkbox"
                           checked={row.active}
+                          disabled={!isAdmin}
                           onChange={(event) =>
                             updateRow(row.productId, { active: event.target.checked })
                           }
-                          className="size-5 accent-brand-600"
+                          className="size-5 accent-brand-600 disabled:opacity-50"
+                          title={isAdmin ? "Estado global del producto" : "Solo admin"}
                         />
-                        Activo
+                        {isAdmin ? "Activo" : "Activo (global)"}
                       </label>
                     </div>
                     <div className="mt-2 grid grid-cols-3 gap-2">
@@ -316,6 +323,7 @@ export function AdminDialog({
                 ))}
               </div>
 
+              {!isAdmin ? (
               <details className="mt-3 rounded-xl border border-stone-200 bg-white p-3">
                 <summary className="flex min-h-12 cursor-pointer items-center text-sm font-bold text-stone-900">
                   PIN para anular ventas {pinConfigured ? "· configurado" : "· sin configurar"}
@@ -374,6 +382,7 @@ export function AdminDialog({
                   ) : null}
                 </div>
               </details>
+              ) : null}
             </div>
 
             <footer className="space-y-2 border-t border-stone-200 bg-white p-4">
@@ -395,13 +404,6 @@ export function AdminDialog({
                   className="min-h-12 flex-1 rounded-lg bg-brand-600 px-4 font-bold text-white disabled:opacity-60"
                 >
                   {busy ? "Publicando…" : `Guardar y publicar (${dirtyRows.length})`}
-                </button>
-                <button
-                  type="button"
-                  onClick={onConfigureDeviceKey}
-                  className="min-h-12 rounded-lg border border-stone-300 px-4 text-sm font-bold text-stone-700"
-                >
-                  Clave del local
                 </button>
               </div>
             </footer>

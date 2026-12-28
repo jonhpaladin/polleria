@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { clearDeviceKey, setDeviceKey } from "@/lib/deviceKey";
+import { clearSession, saveSession } from "@/lib/auth";
 import { fetchDailyPriceSheet, saveRemoteDailyPriceSheet } from "@/lib/dailyPricesApi";
 import { buildBaseDailyPrices } from "@/lib/dailyPrices";
 import { makeCatalog } from "@/test/fixtures";
@@ -31,13 +31,24 @@ function jsonResponse(payload: unknown, status = 200): Response {
   } as Response;
 }
 
+const session = {
+  token: "token-tlaquepaque",
+  expiresAt: "2099-01-01T00:00:00Z",
+  user: {
+    username: "tlaquepaque",
+    role: "branch" as const,
+    branchId: "tlaquepaque",
+    branch: { id: "tlaquepaque", name: "Tlaquepaque", address: "Porvenir 275" },
+  },
+};
+
 afterEach(() => {
-  clearDeviceKey();
+  clearSession();
 });
 
 describe("dailyPricesApi", () => {
   it("descarga la hoja respaldada de la fecha", async () => {
-    setDeviceKey("local-secreta");
+    saveSession(session);
     const fetchImpl = vi.fn(async () => jsonResponse(remoteSheet));
 
     const result = await fetchDailyPriceSheet(DATE, {
@@ -48,7 +59,7 @@ describe("dailyPricesApi", () => {
     expect(result).toEqual({ sheet: remoteSheet, error: null });
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe(`http://api.test/daily-prices/${DATE}`);
-    expect(init.headers).toMatchObject({ "X-Device-Key": "local-secreta" });
+    expect(init.headers).toMatchObject({ Authorization: "Bearer token-tlaquepaque" });
   });
 
   it("sube la hoja completa con precios como string decimal", async () => {
@@ -72,7 +83,18 @@ describe("dailyPricesApi", () => {
     });
   });
 
-  it("distingue falta de clave, red caída y contrato inválido", async () => {
+  it("envía branch_id solo cuando el admin elige sucursal", async () => {
+    const fetchImpl = vi.fn(async () => jsonResponse(remoteSheet));
+    await fetchDailyPriceSheet(DATE, {
+      baseUrl: "http://api.test",
+      branchId: "zapopan",
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+    });
+    const [url] = fetchImpl.mock.calls[0] as unknown as [string];
+    expect(url).toBe(`http://api.test/daily-prices/${DATE}?branch_id=zapopan`);
+  });
+
+  it("distingue falta de sesión, red caída y contrato inválido", async () => {
     const unauthorized = vi.fn(async () => jsonResponse({ detail: "clave" }, 401));
     await expect(
       fetchDailyPriceSheet(DATE, {

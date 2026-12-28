@@ -187,5 +187,5 @@ def test_sync_keeps_the_original_lines_on_duplicate(
     response = client.post("/sync", json=changed)
 
     assert response.status_code == 200
-    stored, _ = fake_sale_repository.sales[UUID]
+    stored, _, _ = fake_sale_repository.sales[UUID]
     assert len(stored.lines) == 2

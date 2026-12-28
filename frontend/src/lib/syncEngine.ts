@@ -15,6 +15,8 @@ export interface DrainOptions {
   now?: () => Date;
   random?: () => number;
   batchSize?: number;
+  /** Si viene, solo se envían registros de esa sucursal (los antiguos sin marca son Tlaquepaque). */
+  branchId?: string;
 }
 
 export interface DrainSummary {
@@ -38,6 +40,10 @@ export async function drainOutbox(options: DrainOptions): Promise<DrainSummary> 
   const batch = await listDuePending(options.db, startedAt, options.batchSize ?? DEFAULT_BATCH_SIZE);
 
   for (const record of batch) {
+    const recordBranch = record.branchId ?? "tlaquepaque";
+    if (options.branchId !== undefined && recordBranch !== options.branchId) {
+      continue;
+    }
     const attempts = (record.attempts ?? 0) + 1;
     try {
       await options.post(record.payload);

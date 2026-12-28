@@ -33,9 +33,9 @@ async def test_migration_seed_is_idempotent_and_ordered() -> None:
         async with factory() as session:
             repository = SqlCatalogRepository(session)
             await repository.seed(seed)
-            first = await repository.get_catalog()
+            first = await repository.get_catalog("tlaquepaque")
             await repository.seed(seed)
-            second = await repository.get_catalog()
+            second = await repository.get_catalog("tlaquepaque")
     finally:
         await engine.dispose()
 
@@ -66,7 +66,7 @@ async def test_seed_deactivates_products_missing_from_the_new_seed() -> None:
                 seed.model_copy(update={"products": seed.products[:1]})
             )
             removed = await session.get(Product, removed_id)
-            visible = await repository.get_catalog()
+            visible = await repository.get_catalog("tlaquepaque")
     finally:
         await engine.dispose()
 

@@ -1,4 +1,4 @@
-import { getDeviceKey } from "@/lib/deviceKey";
+import { authBlocked, authHeaders, getSession, notifyAuthRequired } from "@/lib/auth";
 import { centsToDecimal } from "@/lib/money";
 import type {
   DailyPrice,
@@ -20,6 +20,8 @@ export interface DailyPriceApiOptions {
   baseUrl?: string;
   timeoutMs?: number;
   fetchImpl?: typeof fetch;
+  /** Solo admin: sucursal seleccionada; usuarios de sucursal no lo envían. */
+  branchId?: string | null;
 }
 
 function isRemoteRow(value: unknown): value is RemoteDailyPriceRow {
@@ -46,12 +48,20 @@ function isRemoteSheet(value: unknown): value is RemoteDailyPriceSheet {
 }
 
 function headers(includeJson = false): Record<string, string> {
-  const deviceKey = getDeviceKey();
   return {
     Accept: "application/json",
     ...(includeJson ? { "Content-Type": "application/json" } : {}),
-    ...(deviceKey ? { "X-Device-Key": deviceKey } : {}),
+    ...authHeaders(),
   };
+}
+
+function sheetUrl(baseUrl: string, businessDate: string, branchId?: string | null): string {
+  const branchQuery = branchId ? `?branch_id=${encodeURIComponent(branchId)}` : "";
+  return `${baseUrl.replace(/\/+$/, "")}/daily-prices/${encodeURIComponent(businessDate)}${branchQuery}`;
+}
+
+function handleAuthStatus(status: number): void {
+  if (status === 401 && getSession()) notifyAuthRequired();
 }
 
 /** Descarga la hoja respaldada de una fecha; nunca lanza por red. */
@@ -63,16 +73,22 @@ export async function fetchDailyPriceSheet(
     baseUrl = DEFAULT_BASE_URL,
     timeoutMs = DEFAULT_TIMEOUT_MS,
     fetchImpl = fetch,
+    branchId = null,
   } = options;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const response = await fetchImpl(
-      `${baseUrl.replace(/\/+$/, "")}/daily-prices/${encodeURIComponent(businessDate)}`,
-      { signal: controller.signal, headers: headers() },
-    );
+    if (authBlocked()) {
+      notifyAuthRequired();
+      return { sheet: null, error: "auth" };
+    }
+    const response = await fetchImpl(sheetUrl(baseUrl, businessDate, branchId), {
+      signal: controller.signal,
+      headers: headers(),
+    });
     if (response.status === 401 || response.status === 403) {
+      handleAuthStatus(response.status);
       return { sheet: null, error: "auth" };
     }
     if (!response.ok) return { sheet: null, error: "unavailable" };
@@ -96,13 +112,18 @@ export async function saveRemoteDailyPriceSheet(
     baseUrl = DEFAULT_BASE_URL,
     timeoutMs = DEFAULT_TIMEOUT_MS,
     fetchImpl = fetch,
+    branchId = null,
   } = options;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
+    if (authBlocked()) {
+      notifyAuthRequired();
+      return "auth";
+    }
     const response = await fetchImpl(
-      `${baseUrl.replace(/\/+$/, "")}/daily-prices/${encodeURIComponent(businessDate)}`,
+      sheetUrl(baseUrl, businessDate, branchId),
       {
         method: "PUT",
         signal: controller.signal,
@@ -125,7 +146,10 @@ export async function saveRemoteDailyPriceSheet(
         }),
       },
     );
-    if (response.status === 401 || response.status === 403) return "auth";
+    if (response.status === 401 || response.status === 403) {
+      handleAuthStatus(response.status);
+      return "auth";
+    }
     if (!response.ok) return "unavailable";
     return null;
   } catch {

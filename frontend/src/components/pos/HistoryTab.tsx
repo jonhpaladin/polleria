@@ -11,8 +11,9 @@ import { PrintTicketButton } from "@/components/printer/PrintTicketButton";
 import { SalesByDayChart } from "@/components/pos/SalesByDayChart";
 
 interface HistoryTabProps {
-  db?: PolleriaDb;
+  db?: PolleriaDb | null;
   fetchRemote?: (from: string, to: string) => Promise<RemoteSalesResult>;
+  adminMode?: boolean;
   onReprint?: (ticket: LocalTicket) => Promise<void>;
   onPrintWithSystem?: (ticket: LocalTicket) => Promise<void>;
   onRawBtPrint?: (ticket: LocalTicket) => Promise<void>;
@@ -130,6 +131,7 @@ function TicketDetail({
 export function HistoryTab({
   db,
   fetchRemote,
+  adminMode = false,
   onReprint,
   onPrintWithSystem,
   onRawBtPrint,
@@ -157,8 +159,9 @@ export function HistoryTab({
           Historial de ventas
         </h2>
         <p className="text-sm text-stone-600">
-          Consulta los tickets de este dispositivo y los ya sincronizados de otros equipos;
-          descarga el detalle para el contador.
+          {adminMode
+            ? "Consulta las ventas sincronizadas de las sucursales seleccionadas; descarga el detalle para el contador."
+            : "Consulta los tickets de este dispositivo y los ya sincronizados de tu sucursal; descarga el detalle para el contador."}
         </p>
       </div>
 
@@ -252,7 +255,8 @@ export function HistoryTab({
 
       {history.remoteError === "auth" ? (
         <p role="alert" className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
-          Configura la clave del local para ver las ventas sincronizadas de otros equipos.
+          La sesión venció o no es válida; inicia sesión de nuevo para ver las ventas
+          sincronizadas.
         </p>
       ) : history.remoteError === "unavailable" ? (
         <p role="status" className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
@@ -293,7 +297,7 @@ export function HistoryTab({
                         : `Venta ${ticket.clientOrderUuid.slice(0, 8)}`}
                       {ticket.source === "remote" ? (
                         <span className="ml-2 rounded-full bg-stone-100 px-2 py-0.5 text-xs font-bold text-stone-600">
-                          Sincronizada
+                          {ticket.branchId ? `${ticket.branchId} · Sincronizada` : "Sincronizada"}
                         </span>
                       ) : null}
                       {ticket.status === "voided" ? (

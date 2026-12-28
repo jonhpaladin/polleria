@@ -1,7 +1,8 @@
 # Spec 026 — Multi-sucursal con usuarios (tere, tlaquepaque, zapopan y admin)
 
-- Estado: en revisión (actualizada 2026-12-28); decisiones cerradas, lista para aprobación final
-- Spec activa: no; no implementar hasta aprobación explícita del dueño
+- Estado: implementada en la rama `feat/026-multisucursal-usuarios` (2026-12-28); pendiente
+  aprobación final, despliegue y validación en campo
+- Spec activa: no; no fusionar a `master` ni aplicar a producción hasta aprobación del dueño
 - Reemplaza a: 019 (sucursales con clave por dispositivo)
 - Depende de: 004, 006, 008, 013, 017, 020, 021, 022, 023, 024, 025
 - Fecha: 2026-12-27; revisión 2026-12-28

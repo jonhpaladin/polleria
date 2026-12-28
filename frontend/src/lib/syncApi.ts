@@ -1,5 +1,5 @@
 import type { TicketWire } from "@/types/sale";
-import { getDeviceKey } from "@/lib/deviceKey";
+import { authBlocked, authHeaders, getSession, notifyAuthRequired } from "@/lib/auth";
 
 const DEFAULT_TIMEOUT_MS = 10_000;
 const DEFAULT_BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
@@ -47,8 +47,11 @@ export async function postTicket(
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
+    if (authBlocked()) {
+      notifyAuthRequired();
+      throw new SyncApiError("HTTP", "La sesión venció; inicia sesión de nuevo.", 401);
+    }
     let response: Response;
-    const deviceKey = getDeviceKey();
     try {
       response = await fetchImpl(`${baseUrl.replace(/\/+$/, "")}/sync`, {
         method: "POST",
@@ -56,7 +59,7 @@ export async function postTicket(
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
-          ...(deviceKey ? { "X-Device-Key": deviceKey } : {}),
+          ...authHeaders(),
         },
         body: JSON.stringify(payload),
       });
@@ -68,6 +71,7 @@ export async function postTicket(
     }
 
     if (!response.ok) {
+      if (response.status === 401 && getSession()) notifyAuthRequired();
       throw new SyncApiError("HTTP", `La API respondió ${response.status}`, response.status);
     }
 
@@ -126,8 +130,11 @@ export async function postVoid(
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
+    if (authBlocked()) {
+      notifyAuthRequired();
+      throw new SyncApiError("HTTP", "La sesión venció; inicia sesión de nuevo.", 401);
+    }
     let response: Response;
-    const deviceKey = getDeviceKey();
     try {
       response = await fetchImpl(
         `${baseUrl.replace(/\/+$/, "")}/sales/${encodeURIComponent(clientOrderUuid)}/void`,
@@ -137,7 +144,7 @@ export async function postVoid(
           headers: {
             "Content-Type": "application/json",
             Accept: "application/json",
-            ...(deviceKey ? { "X-Device-Key": deviceKey } : {}),
+            ...authHeaders(),
           },
           body: JSON.stringify({ reason }),
         },
@@ -153,6 +160,7 @@ export async function postVoid(
       return { client_order_uuid: clientOrderUuid, status: "not_found", voided_at_utc: null };
     }
     if (!response.ok) {
+      if (response.status === 401 && getSession()) notifyAuthRequired();
       throw new SyncApiError("HTTP", `La API respondió ${response.status}`, response.status);
     }
 

@@ -1,4 +1,4 @@
-import { getDeviceKey } from "@/lib/deviceKey";
+import { authBlocked, authHeaders, getSession, notifyAuthRequired } from "@/lib/auth";
 import type { RemoteSale, RemoteSaleLine, RemoteSalesPayload } from "@/types/sale";
 
 const DEFAULT_TIMEOUT_MS = 10_000;
@@ -15,6 +15,8 @@ export interface FetchRemoteSalesOptions {
   baseUrl?: string;
   timeoutMs?: number;
   fetchImpl?: typeof fetch;
+  /** Solo admin: sucursal filtrada; `null`/omitido es consolidado. */
+  branchId?: string | null;
 }
 
 const PAYMENT_METHODS = new Set(["cash", "card", "transfer"]);
@@ -75,21 +77,24 @@ export async function fetchRemoteSales(
     baseUrl = DEFAULT_BASE_URL,
     timeoutMs = DEFAULT_TIMEOUT_MS,
     fetchImpl = fetch,
+    branchId = null,
   } = options;
+  if (authBlocked()) {
+    notifyAuthRequired();
+    return { sales: [], error: "auth" };
+  }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const deviceKey = getDeviceKey();
-    const url = `${baseUrl.replace(/\/+$/, "")}/sales?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`;
+    const branchQuery = branchId ? `&branch_id=${encodeURIComponent(branchId)}` : "";
+    const url = `${baseUrl.replace(/\/+$/, "")}/sales?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}${branchQuery}`;
     const response = await fetchImpl(url, {
       signal: controller.signal,
-      headers: {
-        Accept: "application/json",
-        ...(deviceKey ? { "X-Device-Key": deviceKey } : {}),
-      },
+      headers: { Accept: "application/json", ...authHeaders() },
     });
     if (response.status === 401 || response.status === 403) {
+      if (response.status === 401 && getSession()) notifyAuthRequired();
       return { sales: [], error: "auth" };
     }
     if (!response.ok) {

@@ -39,6 +39,7 @@ export function toHistoryTicket(ticket: LocalTicket): HistoryTicket {
 export function fromRemoteSale(sale: RemoteSale): HistoryTicket {
   return {
     clientOrderUuid: sale.client_order_uuid,
+    ...(sale.branch_id ? { branchId: sale.branch_id } : {}),
     localFolio: null,
     soldAtUtc: sale.sold_at_utc,
     businessDate: sale.business_date,

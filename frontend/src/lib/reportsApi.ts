@@ -1,5 +1,5 @@
+import { authBlocked, authHeaders, getSession, notifyAuthRequired } from "@/lib/auth";
 import type { RemoteDailyReport } from "@/types/report";
-import { getDeviceKey } from "@/lib/deviceKey";
 
 const DEFAULT_TIMEOUT_MS = 10_000;
 const DEFAULT_BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
@@ -8,6 +8,8 @@ export interface FetchDailyReportOptions {
   baseUrl?: string;
   timeoutMs?: number;
   fetchImpl?: typeof fetch;
+  /** Solo admin: sucursal filtrada; `null`/omitido es consolidado. */
+  branchId?: string | null;
 }
 
 /**
@@ -22,22 +24,25 @@ export async function fetchDailyReport(
     baseUrl = DEFAULT_BASE_URL,
     timeoutMs = DEFAULT_TIMEOUT_MS,
     fetchImpl = fetch,
+    branchId = null,
   } = options;
+  if (authBlocked()) {
+    notifyAuthRequired();
+    return null;
+  }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const deviceKey = getDeviceKey();
+    const branchQuery = branchId ? `&branch_id=${encodeURIComponent(branchId)}` : "";
     const response = await fetchImpl(
-      `${baseUrl.replace(/\/+$/, "")}/reports/daily?business_date=${encodeURIComponent(businessDate)}`,
+      `${baseUrl.replace(/\/+$/, "")}/reports/daily?business_date=${encodeURIComponent(businessDate)}${branchQuery}`,
       {
         signal: controller.signal,
-        headers: {
-          Accept: "application/json",
-          ...(deviceKey ? { "X-Device-Key": deviceKey } : {}),
-        },
+        headers: { Accept: "application/json", ...authHeaders() },
       },
     );
+    if (response.status === 401 && getSession()) notifyAuthRequired();
     if (!response.ok) return null;
     const body: unknown = await response.json();
     return isRemoteReport(body) ? body : null;

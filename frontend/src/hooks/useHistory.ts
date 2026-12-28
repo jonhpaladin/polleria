@@ -19,7 +19,8 @@ import type { HistoryTicket, LocalTicket, RemoteSale } from "@/types/sale";
 const VISIBLE_LIMIT = 500;
 
 export interface UseHistoryOptions {
-  db?: PolleriaDb;
+  /** `null` desactiva la lectura local (modo admin); por defecto usa la base activa. */
+  db?: PolleriaDb | null;
   fetchRemote?: (from: string, to: string) => Promise<RemoteSalesResult>;
 }
 
@@ -46,7 +47,9 @@ const emptyRemote: RemoteSalesResult = { sales: [], error: null };
 
 export function useHistory(options: UseHistoryOptions = {}): UseHistoryResult {
   const today = useMemo(() => businessDate(new Date()), []);
+  const localEnabled = options.db !== null;
   const [deps] = useState(() => ({
+    localEnabled: options.db !== null,
     db: options.db ?? getDb(),
     fetchRemote:
       options.fetchRemote ??
@@ -58,7 +61,7 @@ export function useHistory(options: UseHistoryOptions = {}): UseHistoryResult {
   const [search, setSearch] = useState("");
   const [localTickets, setLocalTickets] = useState<LocalTicket[]>([]);
   const [remoteTickets, setRemoteTickets] = useState<RemoteSale[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(localEnabled);
   const [remoteLoading, setRemoteLoading] = useState(false);
   const [remoteError, setRemoteError] = useState<RemoteSalesError | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -81,6 +84,11 @@ export function useHistory(options: UseHistoryOptions = {}): UseHistoryResult {
       return;
     }
 
+    if (!deps.localEnabled) {
+      setLocalTickets([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
@@ -95,7 +103,7 @@ export function useHistory(options: UseHistoryOptions = {}): UseHistoryResult {
     } finally {
       if (request === localRequest.current) setLoading(false);
     }
-  }, [deps.db, from, to]);
+  }, [deps, from, to]);
 
   const loadRemote = useCallback(async () => {
     const request = ++remoteRequest.current;

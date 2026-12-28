@@ -1,3 +1,5 @@
+import { authBlocked, authHeaders, getSession, notifyAuthRequired } from "@/lib/auth";
+
 const DEFAULT_TIMEOUT_MS = 5_000;
 const DEFAULT_BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 
@@ -35,11 +37,15 @@ export async function fetchCatalog(options: FetchCatalogOptions = {}): Promise<u
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
+    if (authBlocked()) {
+      notifyAuthRequired();
+      throw new CatalogApiError("HTTP", "La sesión venció; inicia sesión de nuevo.", 401);
+    }
     let response: Response;
     try {
       response = await fetchImpl(`${baseUrl.replace(/\/+$/, "")}/catalog`, {
         signal: controller.signal,
-        headers: { Accept: "application/json" },
+        headers: { Accept: "application/json", ...authHeaders() },
       });
     } catch {
       if (controller.signal.aborted) {
@@ -49,6 +55,7 @@ export async function fetchCatalog(options: FetchCatalogOptions = {}): Promise<u
     }
 
     if (!response.ok) {
+      if (response.status === 401 && getSession()) notifyAuthRequired();
       throw new CatalogApiError("HTTP", `La API respondió ${response.status}`, response.status);
     }
 

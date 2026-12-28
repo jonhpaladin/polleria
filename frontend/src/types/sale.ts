@@ -37,6 +37,8 @@ export interface LocalTicket {
   totalCents: Cents;
   status: "confirmed" | "voided";
   catalogUpdatedAt: string;
+  /** Sucursal de origen inmutable (spec 026); ausente en tickets anteriores. */
+  branchId?: string;
   /** Campos opcionales: los tickets anteriores a 012 no los tienen. */
   voidedAtUtc?: string | null;
   voidReason?: string | null;
@@ -87,6 +89,7 @@ export interface RemoteSaleLine {
 
 export interface RemoteSale {
   client_order_uuid: string;
+  branch_id?: string;
   sold_at_utc: string;
   business_date: string;
   payment_method: PaymentMethod;
@@ -118,11 +121,14 @@ export interface HistoryTicket {
   voidReason?: string | null;
   voidPending?: boolean;
   voidLastError?: string | null;
+  branchId?: string;
   source: "local" | "remote";
 }
 
 export interface OutboxRecord {
   clientOrderUuid: string;
+  /** Sucursal de origen inmutable (spec 026); ausente en pendientes anteriores. */
+  branchId?: string;
   schemaVersion: 1;
   status: OutboxStatus;
   enqueuedAt: string;

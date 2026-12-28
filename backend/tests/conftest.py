@@ -5,8 +5,10 @@ from decimal import Decimal
 import pytest
 from fastapi.testclient import TestClient
 
-from app.config import Settings, get_settings
+from app.auth import get_active_branch_ids, get_auth_repository, get_current_user
 from app.main import create_app
+from app.repositories.auth import LoginResult
+from app.repositories.sales import SaleBranchConflict
 from app.routers.admin import get_admin_repository
 from app.routers.catalog import get_catalog_repository
 from app.routers.daily_prices import get_daily_price_repository
@@ -19,6 +21,39 @@ from app.schemas.daily_prices import DailyPriceRowOut, DailyPriceSheetIn, DailyP
 from app.schemas.reports import CategoryReportOut, DailyReportOut, ProductReportOut
 from app.schemas.sales import SaleLineOut, SaleOut
 from app.schemas.sync import SyncTicketIn
+from app.security import AuthUser
+
+BRANCH_IDS = frozenset({"tere", "tlaquepaque", "zapopan"})
+TLAQUEPAQUE_USER = AuthUser(
+    user_id=2,
+    username="tlaquepaque",
+    role="branch",
+    branch_id="tlaquepaque",
+    branch_name="Tlaquepaque",
+    branch_address="Porvenir 275",
+    session_id=2,
+)
+TERE_USER = AuthUser(
+    user_id=1,
+    username="tere",
+    role="branch",
+    branch_id="tere",
+    branch_name="Tere",
+    branch_address="Juan Álvarez 1430A",
+    session_id=1,
+)
+ADMIN_USER = AuthUser(
+    user_id=4,
+    username="admin",
+    role="admin",
+    branch_id=None,
+    session_id=4,
+)
+
+
+def act_as(client: TestClient, user: AuthUser) -> None:
+    """Cambia la identidad autenticada del cliente de pruebas."""
+    client.app.dependency_overrides[get_current_user] = lambda: user
 
 
 def build_catalog() -> CatalogOut:
@@ -57,22 +92,32 @@ def build_catalog() -> CatalogOut:
 
 
 class FakeCatalogRepository:
-    def __init__(self, catalog: CatalogOut) -> None:
-        self.catalog = catalog
+    def __init__(self, catalog: CatalogOut | None = None) -> None:
+        base = catalog or build_catalog()
+        self.catalog = base
+        self.catalogs: dict[str, CatalogOut] = {
+            branch: build_catalog() for branch in BRANCH_IDS
+        }
         self.seeded: object | None = None
 
-    async def get_catalog(self, include_inactive: bool = False) -> CatalogOut:
+    async def get_catalog(
+        self, branch_id: str, include_inactive: bool = False
+    ) -> CatalogOut:
+        catalog = self.catalogs.get(branch_id, self.catalog)
         if include_inactive:
-            return self.catalog
-        return self.catalog.model_copy(
-            update={"products": [product for product in self.catalog.products if product.active]}
+            return catalog
+        return catalog.model_copy(
+            update={"products": [product for product in catalog.products if product.active]}
         )
 
     async def update_product(
-        self, product_id: str, update: AdminProductUpdateIn
+        self, branch_id: str, product_id: str, update: AdminProductUpdateIn
     ) -> ProductOut | None:
+        catalog = self.catalogs.get(branch_id)
+        if catalog is None:
+            return None
         product = next(
-            (item for item in self.catalog.products if item.id == product_id), None
+            (item for item in catalog.products if item.id == product_id), None
         )
         if product is None:
             return None
@@ -82,17 +127,25 @@ class FakeCatalogRepository:
             data["active"] = update.active
         if update.prices is not None:
             data["prices"] = [price.model_dump() for price in update.prices]
-
         updated = ProductOut.model_validate(data)
-        self.catalog = self.catalog.model_copy(
-            update={
-                "products": [
-                    updated if item.id == product_id else item
-                    for item in self.catalog.products
-                ],
-                "updated_at": datetime.now(UTC),
-            }
-        )
+
+        for key, current in list(self.catalogs.items()):
+            products = []
+            for item in current.products:
+                if item.id != product_id:
+                    products.append(item)
+                else:
+                    if key == branch_id:
+                        products.append(updated)
+                    else:
+                        other = item.model_dump()
+                        if update.active is not None:
+                            other["active"] = update.active
+                        products.append(ProductOut.model_validate(other))
+            self.catalogs[key] = current.model_copy(
+                update={"products": products, "updated_at": datetime.now(UTC)}
+            )
+        self.catalog = self.catalogs.get("tlaquepaque", self.catalog)
         return updated
 
     async def seed(self, seed: object) -> None:
@@ -100,38 +153,53 @@ class FakeCatalogRepository:
 
 
 class FakeSaleRepository:
-    """Registro en memoria que reproduce la idempotencia por UUID."""
+    """Registro en memoria que reproduce idempotencia y aislamiento por sucursal."""
 
     def __init__(self) -> None:
-        self.sales: dict[str, tuple[SyncTicketIn, datetime]] = {}
+        self.sales: dict[str, tuple[SyncTicketIn, datetime, str]] = {}
         self.voids: dict[str, tuple[str, datetime]] = {}
 
-    async def record(self, ticket: SyncTicketIn) -> tuple[bool, datetime]:
+    async def record(self, ticket: SyncTicketIn, branch_id: str) -> tuple[bool, datetime]:
         key = str(ticket.client_order_uuid)
         if key in self.sales:
-            return False, self.sales[key][1]
+            _ticket, received, existing_branch = self.sales[key]
+            if existing_branch != branch_id:
+                raise SaleBranchConflict
+            return False, received
         received_at = datetime.now(UTC)
-        self.sales[key] = (ticket, received_at)
+        self.sales[key] = (ticket, received_at, branch_id)
         return True, received_at
 
-    async def void(self, client_order_uuid: str, reason: str) -> datetime | None:
+    async def void(
+        self, client_order_uuid: str, reason: str, branch_id: str
+    ) -> datetime | None:
         if client_order_uuid not in self.sales:
+            return None
+        if self.sales[client_order_uuid][2] != branch_id:
             return None
         if client_order_uuid not in self.voids:
             self.voids[client_order_uuid] = (reason, datetime.now(UTC))
         return self.voids[client_order_uuid][1]
 
     async def list_between(
-        self, from_date: date, to_date: date, *, limit: int = 500
+        self,
+        from_date: date,
+        to_date: date,
+        *,
+        branch_id: str | None = None,
+        limit: int = 500,
     ) -> list[SaleOut]:
         sales: list[SaleOut] = []
-        for key, (ticket, received_at) in self.sales.items():
+        for key, (ticket, received_at, sale_branch) in self.sales.items():
             if not from_date <= ticket.business_date <= to_date:
+                continue
+            if branch_id is not None and sale_branch != branch_id:
                 continue
             void = self.voids.get(key)
             sales.append(
                 SaleOut(
                     client_order_uuid=key,
+                    branch_id=sale_branch,
                     sold_at_utc=ticket.sold_at_utc,
                     business_date=ticket.business_date,
                     payment_method=ticket.payment_method,
@@ -164,18 +232,19 @@ class FakeSaleRepository:
 
 
 class FakeDailyPriceRepository:
-    """Guarda hojas diarias en memoria para probar el contrato HTTP."""
+    """Guarda hojas diarias por sucursal en memoria."""
 
     def __init__(self) -> None:
-        self.sheets: dict[date, DailyPriceSheetOut] = {}
+        self.sheets: dict[tuple[str, date], DailyPriceSheetOut] = {}
 
-    async def get_sheet(self, business_date: date) -> DailyPriceSheetOut:
+    async def get_sheet(self, branch_id: str, business_date: date) -> DailyPriceSheetOut:
         return self.sheets.get(
-            business_date, DailyPriceSheetOut(business_date=business_date, rows=[])
+            (branch_id, business_date),
+            DailyPriceSheetOut(business_date=business_date, rows=[]),
         )
 
     async def replace_sheet(
-        self, business_date: date, sheet: DailyPriceSheetIn
+        self, branch_id: str, business_date: date, sheet: DailyPriceSheetIn
     ) -> DailyPriceSheetOut:
         result = DailyPriceSheetOut(
             business_date=business_date,
@@ -191,13 +260,59 @@ class FakeDailyPriceRepository:
                 for row in sorted(sheet.rows, key=lambda item: item.product_id)
             ],
         )
-        self.sheets[business_date] = result
+        self.sheets[(branch_id, business_date)] = result
         return result
+
+
+class FakeAuthRepository:
+    """Sustituye a PostgreSQL en pruebas de contrato de /auth."""
+
+    def __init__(self) -> None:
+        self.credentials = {
+            "tlaquepaque": ("clave-tlaquepaque", TLAQUEPAQUE_USER),
+            "tere": ("clave-tere", TERE_USER),
+            "admin": ("clave-admin", ADMIN_USER),
+        }
+        self.sessions: dict[str, AuthUser] = {
+            "token-tlaquepaque": TLAQUEPAQUE_USER,
+            "token-tere": TERE_USER,
+            "token-admin": ADMIN_USER,
+        }
+        self.locked = False
+        self.revoked_sessions: list[int | None] = []
+
+    async def login(self, username: str, password: str) -> LoginResult:
+        if self.locked:
+            return LoginResult(status="locked")
+        entry = self.credentials.get(username.strip().lower())
+        if entry is None or entry[0] != password:
+            return LoginResult(status="invalid")
+        user = entry[1]
+        token = f"token-{user.username}"
+        self.sessions[token] = user
+        return LoginResult(
+            status="ok",
+            token=token,
+            expires_at=datetime(2027, 1, 27, tzinfo=UTC),
+            user=user,
+        )
+
+    async def resolve_session(self, token: str) -> AuthUser | None:
+        return self.sessions.get(token)
+
+    async def logout(self, session_id: int | None) -> None:
+        self.revoked_sessions.append(session_id)
+
+    async def revoke_user_sessions(self, user_id: int) -> None:
+        return None
+
+    async def clear_throttle(self, username: str) -> None:
+        return None
 
 
 @pytest.fixture
 def fake_repository() -> FakeCatalogRepository:
-    return FakeCatalogRepository(build_catalog())
+    return FakeCatalogRepository()
 
 
 @pytest.fixture
@@ -208,6 +323,11 @@ def fake_daily_price_repository() -> FakeDailyPriceRepository:
 @pytest.fixture
 def fake_sale_repository() -> FakeSaleRepository:
     return FakeSaleRepository()
+
+
+@pytest.fixture
+def fake_auth_repository() -> FakeAuthRepository:
+    return FakeAuthRepository()
 
 
 def build_report() -> DailyReportOut:
@@ -239,9 +359,13 @@ class FakeReportRepository:
     def __init__(self, report: DailyReportOut) -> None:
         self.report = report
         self.requested: date | None = None
+        self.requested_branch: str | None | object = ...
 
-    async def daily_report(self, business_date: date) -> DailyReportOut:
+    async def daily_report(
+        self, business_date: date, branch_id: str | None = None
+    ) -> DailyReportOut:
         self.requested = business_date
+        self.requested_branch = branch_id
         return self.report
 
 
@@ -250,29 +374,67 @@ def fake_report_repository() -> FakeReportRepository:
     return FakeReportRepository(build_report())
 
 
-@pytest.fixture
-def client(
+def _wire_app(
     fake_repository: FakeCatalogRepository,
     fake_sale_repository: FakeSaleRepository,
     fake_report_repository: FakeReportRepository,
     fake_daily_price_repository: FakeDailyPriceRepository,
-) -> Iterator[TestClient]:
+    fake_auth_repository: FakeAuthRepository,
+) -> TestClient:
     app = create_app()
     app.dependency_overrides[get_catalog_repository] = lambda: fake_repository
     app.dependency_overrides[get_admin_repository] = lambda: fake_repository
     app.dependency_overrides[get_sale_repository] = lambda: fake_sale_repository
     app.dependency_overrides[get_report_repository] = lambda: fake_report_repository
     app.dependency_overrides[get_daily_price_repository] = lambda: fake_daily_price_repository
+    app.dependency_overrides[get_auth_repository] = lambda: fake_auth_repository
+    app.dependency_overrides[get_active_branch_ids] = lambda: set(BRANCH_IDS)
     app.dependency_overrides[check_database] = lambda: "ok"
-    with TestClient(app) as test_client:
+    return TestClient(app)
+
+
+@pytest.fixture
+def client(
+    fake_repository: FakeCatalogRepository,
+    fake_sale_repository: FakeSaleRepository,
+    fake_report_repository: FakeReportRepository,
+    fake_daily_price_repository: FakeDailyPriceRepository,
+    fake_auth_repository: FakeAuthRepository,
+) -> Iterator[TestClient]:
+    """Cliente autenticado como Tlaquepaque por defecto."""
+    test_client = _wire_app(
+        fake_repository,
+        fake_sale_repository,
+        fake_report_repository,
+        fake_daily_price_repository,
+        fake_auth_repository,
+    )
+    test_client.app.dependency_overrides[get_current_user] = lambda: TLAQUEPAQUE_USER
+    with test_client:
+        yield test_client
+
+
+@pytest.fixture
+def anonymous_client(
+    fake_repository: FakeCatalogRepository,
+    fake_sale_repository: FakeSaleRepository,
+    fake_report_repository: FakeReportRepository,
+    fake_daily_price_repository: FakeDailyPriceRepository,
+    fake_auth_repository: FakeAuthRepository,
+) -> Iterator[TestClient]:
+    """Cliente sin override de identidad: exige Bearer real."""
+    test_client = _wire_app(
+        fake_repository,
+        fake_sale_repository,
+        fake_report_repository,
+        fake_daily_price_repository,
+        fake_auth_repository,
+    )
+    with test_client:
         yield test_client
 
 
 @pytest.fixture
 def secured_client(client: TestClient) -> Iterator[TestClient]:
-    """Cliente con la clave del local configurada."""
-    client.app.dependency_overrides[get_settings] = lambda: Settings(
-        device_key="local-secreta"
-    )
+    """Compatibilidad: cliente autenticado de Tlaquepaque."""
     yield client
-    client.app.dependency_overrides.pop(get_settings, None)

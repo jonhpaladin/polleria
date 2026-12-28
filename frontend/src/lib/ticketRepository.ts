@@ -1,3 +1,4 @@
+import { branchIdFromDbName } from "@/lib/branch";
 import { getDb, type PolleriaDb } from "@/lib/db";
 import { buildTicket, toTicketWire, validateTicket } from "@/lib/ticket";
 import type { CartState, LocalTicket, OutboxRecord } from "@/types/sale";
@@ -14,6 +15,7 @@ export async function persistTicket(
   clientOrderUuid: string = crypto.randomUUID(),
   db: PolleriaDb = getDb(),
 ): Promise<PersistedTicket> {
+  const branchId = branchIdFromDbName(db.name) ?? undefined;
   return db.transaction("rw", db.tickets, db.outbox, db.meta, async () => {
     const existing = await db.tickets.get(clientOrderUuid);
     if (existing) {
@@ -24,10 +26,12 @@ export async function persistTicket(
 
     const sequence = await db.meta.get("ticket-sequence");
     const localFolio = (sequence?.value.localFolio ?? 0) + 1;
-    const ticket = buildTicket({ ...cart, catalogUpdatedAt }, clientOrderUuid, localFolio, now);
+    const built = buildTicket({ ...cart, catalogUpdatedAt }, clientOrderUuid, localFolio, now);
+    const ticket: LocalTicket = branchId ? { ...built, branchId } : built;
     validateTicket(ticket);
     const outbox: OutboxRecord = {
       clientOrderUuid,
+      ...(branchId ? { branchId } : {}),
       schemaVersion: 1,
       status: "pending",
       enqueuedAt: now.toISOString(),

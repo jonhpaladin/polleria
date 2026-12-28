@@ -77,6 +77,7 @@ class SaleOut(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     client_order_uuid: str
+    branch_id: str
     sold_at_utc: datetime
     business_date: date
     payment_method: PaymentMethod

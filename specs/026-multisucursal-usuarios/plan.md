@@ -1,7 +1,8 @@
 # Plan 026 — Multi-sucursal con usuarios (en revisión)
 
-> Decisiones cerradas el 2026-12-28 (spec y constitución v1.1). No implementar hasta la
-> aprobación final del dueño.
+> Decisiones cerradas el 2026-12-28 (spec y constitución v1.1). Implementado en la rama
+> `feat/026-multisucursal-usuarios`; no fusionar a `master` ni desplegar hasta la aprobación
+> final del dueño. Runbook: `docs/multisucursal-026.md`.
 
 ## Arquitectura
 

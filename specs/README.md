@@ -30,12 +30,12 @@ sus dudas estén resueltas; aquí solo se fija el orden y el porqué.
 | 023 | `023-corte-remoto` | Corte del día con datos sincronizados del backend en otro dispositivo | 006, 020, 021, 022 | activa (2026-12-23); falta validar en campo |
 | 024 | `024-impresion-corte-dia` | Imprimir resumen del corte y todos los tickets del día en RawBT | 006, 009, 015, 020, 023 | activa (2026-12-23); falta validar en campo |
 | 025 | `025-grafica-ventas-historial` | Gráfica de ventas por día según el rango del Historial | 013, 020, 023 | activa (2026-12-24); falta validar en campo |
-| 026 | `026-multisucursal-usuarios` | Multi-sucursal con login (`tere`, `tlaquepaque`, `zapopan`) y `admin` global | 017, 020, 021, 022, 023, 024, 025 | en revisión (2026-12-28); decisiones cerradas, falta aprobación final |
+| 026 | `026-multisucursal-usuarios` | Multi-sucursal con login (`tere`, `tlaquepaque`, `zapopan`) y `admin` global | 017, 020, 021, 022, 023, 024, 025 | implementada en rama `feat/026-multisucursal-usuarios` (2026-12-28); falta aprobación, despliegue y validación |
 
 Orden de trabajo: **003 imágenes y 009 impresión cerradas (2026-11-26)**; **014 responsive, 017
 catálogo, 018 hotfix de peso/ticket, 020 historial remoto, 021 sincronización y 022 respaldo de
-precios en curso**; **015 y 016 cerradas (2026-12-15)**; 019 reemplazada por **026 en revisión**;
-010 multidispositivo queda condicional.
+precios en curso**; **015 y 016 cerradas (2026-12-15)**; 019 reemplazada por **026 implementada
+en rama, pendiente de aprobación/despliegue**; 010 multidispositivo queda condicional.
 
 ## 002 — Venta offline
 
@@ -280,10 +280,10 @@ rajas y dejar prompts para las imágenes nuevas.
 por sucursal, precios por sucursal, ventas e historial aislados por clave y ticket con la
 dirección de la sucursal. La spec 026 cambia las claves por login de usuarios y agrega `admin`.
 
-## 026 — Multi-sucursal con usuarios (en revisión)
+## 026 — Multi-sucursal con usuarios (implementada en rama)
 
-**Estado**: en revisión (2026-12-28); decisiones cerradas y constitución v1.1 ratificada, falta
-aprobación final del dueño para implementar.
+**Estado**: implementada en `feat/026-multisucursal-usuarios` (2026-12-28); no fusionada a
+`master` ni desplegada. Falta aprobación final, corte/despliegue y validación en campo.
 
 **Objetivo**: misma PWA para `tere`, `tlaquepaque` y `zapopan`; cada usuario ve y edita solo su
 sucursal; `admin` ve todas y solo consulta/edita precios (no cobra). Mismo catálogo de 36
@@ -291,8 +291,9 @@ productos con precios por sucursal, ventas e historial privados, ticket con nomb
 dirección sin teléfono, y operación offline después del login. Direcciones: Tere (Juan Álvarez
 1430A), Tlaquepaque (Porvenir 275) y Zapopan (Emiliano Zapata 40). Tere y Zapopan copian los
 precios vigentes de Tlaquepaque. Cada sucursal puede tener principal y suplente; respaldo de
-otra sucursal bloqueado. Sesión de 30 días, rate limit compartido, base Dexie por sucursal y
-cierre de las rutas abiertas de 021/`DEVICE_KEY` al desplegar.
+otra sucursal bloqueado. Sesión de 30 días, `scrypt`, `login_throttle` en PostgreSQL, base Dexie
+por sucursal, migración `0006`, `docs/multisucursal-026.md` y cierre de rutas abiertas de
+021/`DEVICE_KEY` al desplegar.
 
 ## 020 — Historial remoto automático
 

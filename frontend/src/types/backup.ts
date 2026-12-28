@@ -15,6 +15,8 @@ export interface BackupCounts {
 export interface BackupPayload {
   format: typeof BACKUP_FORMAT;
   version: typeof BACKUP_VERSION;
+  /** Sucursal de origen; los respaldos anteriores a 026 se tratan como Tlaquepaque. */
+  branchId?: string;
   exportedAt: string;
   counts: BackupCounts;
   /** Último folio local para no repetirlo al restaurar en otro dispositivo. */

@@ -119,6 +119,20 @@ describe("ticket de impresión", () => {
     expect(addressIndex).toBeLessThan(text.indexOf("Pollo y complementos"));
   });
 
+  it("imprime el nombre corto y la dirección de la sucursal de la venta", () => {
+    const text = ascii(
+      buildTicket(toPrintTicket(sampleTicket()), {
+        branchName: "Tere",
+        branchAddress: "Juan Álvarez 1430A",
+      }),
+    );
+
+    expect(text).toContain("Tere");
+    expect(text).toContain("Juan");
+    expect(text).toContain("1430A");
+    expect(text).not.toContain("Porvenir 275");
+  });
+
   it("marca un ticket anulado", () => {
     const bytes = buildTicket(
       toPrintTicket(sampleTicket({ status: "voided", voidReason: "Cobro incorrecto" })),

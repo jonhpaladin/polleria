@@ -19,6 +19,16 @@ export interface EncodeTicketOptions {
   codepageMapping?: Record<string, number> | string;
   codepage?: PrinterCodepage;
   diagnostic?: boolean;
+  /** Sucursal de la venta; Tlaquepaque es el valor histórico por defecto. */
+  branchName?: string;
+  branchAddress?: string;
+}
+
+function branchHeader(options: EncodeTicketOptions): { name: string; address: string } {
+  return {
+    name: options.branchName ?? "Tlaquepaque",
+    address: options.branchAddress ?? "Porvenir 275",
+  };
 }
 
 function encoderLanguage(language?: string): "esc-pos" | "star-line" | "star-prnt" {
@@ -45,8 +55,14 @@ export function buildTicket(ticket: PrintTicket, options: EncodeTicketOptions = 
 
   encoder.initialize();
   encoder.codepage(options.codepage ?? "auto");
+  const branch = branchHeader(options);
   encoder.align("center").bold(true).size(1, 1).line("POLLERÍA EL WERO");
-  encoder.bold(false).line("Porvenir 275").line("Pollo y complementos").newline();
+  encoder
+    .bold(false)
+    .line(branch.name)
+    .line(branch.address)
+    .line("Pollo y complementos")
+    .newline();
   encoder
     .align("left")
     .line(ticket.folioLabel ?? `Folio #${ticket.localFolio}`)
@@ -89,8 +105,14 @@ function buildDailyCloseSummary(
   const encoder = new ReceiptPrinterEncoder(encoderOptions(options));
   encoder.initialize();
   encoder.codepage(options.codepage ?? "auto");
+  const branch = branchHeader(options);
   encoder.align("center").bold(true).line("POLLERÍA EL WERO");
-  encoder.bold(false).line("Porvenir 275").line("CORTE DEL DÍA").line(report.businessDate);
+  encoder
+    .bold(false)
+    .line(branch.name)
+    .line(branch.address)
+    .line("CORTE DEL DÍA")
+    .line(report.businessDate);
   encoder.newline();
   encoder.align("left");
   encoder.line(fitColumns("Ventas", String(report.ticketCount)));

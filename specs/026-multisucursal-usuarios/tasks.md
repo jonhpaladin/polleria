@@ -2,7 +2,7 @@
 
 - Spec: `specs/026-multisucursal-usuarios/spec.md`
 - Plan: `specs/026-multisucursal-usuarios/plan.md`
-- Estado: decisiones cerradas (2026-12-28); no iniciar Fase 1 hasta aprobación final del dueño
+- Estado: implementada en la rama `feat/026-multisucursal-usuarios` (2026-12-28); falta corte/despliegue y validación en campo
 - Constitución enmendada y ratificada v1.1 (2026-12-28)
 
 ## Fase 0 — Decisiones, gobierno y matriz (cerrada)
@@ -23,7 +23,7 @@
 
 ## Fase 1 — Datos, migración y sesiones
 
-- [ ] **T-026-01 · Migración de sucursales y usuarios**
+- [x] **T-026-01 · Migración de sucursales y usuarios**
   Crear `branches`, `users`, `sessions` y `login_throttle`; agregar `branch_id` a
   `product_prices`, `sales` y `daily_prices`; convertir `catalog_meta` a una fila por sucursal;
   backfill de todo lo existente a Tlaquepaque y copia de precios vigentes a Tere/Zapopan.
@@ -34,7 +34,7 @@
   impiden filas inválidas; el downgrade seguro está probado.
   RF: RF-026-06, 08, 09, 24
 
-- [ ] **T-026-02 · Semilla de sucursales y precios**
+- [x] **T-026-02 · Semilla de sucursales y precios**
   Sembrar `tere` (Tere, Juan Álvarez 1430A), `tlaquepaque` (Tlaquepaque, Porvenir 275) y
   `zapopan` (Zapopan, Emiliano Zapata 40), sin teléfono impreso. Crear una copia de los precios
   vigentes de Tlaquepaque para Tere y Zapopan y sus filas de `catalog_meta`; productos y
@@ -43,7 +43,7 @@
   precios independientes inicializados desde Tlaquepaque.
   RF: RF-026-07, 08, 09, 13
 
-- [ ] **T-026-03 · Login, sesiones y rate limit**
+- [x] **T-026-03 · Login, sesiones y rate limit**
   Implementar hash scrypt (`hashlib`, N=2^15, r=8, p=1, sal 16, clave 32), tokens opacos
   `secrets.token_urlsafe(32)` con SHA-256 en `sessions`, vencimiento de 30 días,
   `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`; rate limit atómico en
@@ -53,7 +53,7 @@
   limitan entre procesos y las respuestas no revelan si el usuario existe.
   RF: RF-026-01…05, 18, 19, 22; D-026-14
 
-- [ ] **T-026-04 · Aislamiento en API**
+- [x] **T-026-04 · Aislamiento en API**
   Aplicar la matriz de permisos a todas las rutas: sucursal derivada de sesión; usuario de
   sucursal con `branch_id` recibe 403; admin exige `branch_id` en catálogo/hojas/precios y
   escrituras, y puede omitirlo en ventas/reportes; `/sync` y `void` de admin reciben 403.
@@ -65,7 +65,7 @@
 
 ## Fase 2 — PWA, admin y operación local
 
-- [ ] **T-026-05 · Login, sesión local y política offline**
+- [x] **T-026-05 · Login, sesión local y política offline**
   Agregar login online, sesión persistida, logout online/offline, usuario/sucursal visibles y
   mensajes genéricos. Implementar D-026-13: sin red se puede cobrar con la sesión local ya
   iniciada; token vencido/revocado pausa el sync y pide re-login de la misma sucursal sin
@@ -75,7 +75,7 @@
   puede vender y al reconectar se reanuda solo con la sucursal correcta.
   RF: RF-026-01…05, 18, 19, 23
 
-- [ ] **T-026-06 · Base Dexie por sucursal y migración**
+- [x] **T-026-06 · Base Dexie por sucursal y migración**
   Usar `polleria:tere`, `polleria:tlaquepaque` y `polleria:zapopan`; cerrar y abrir la base
   activa al cambiar de contexto (sin singleton obsoleto). Copiar la base actual `polleria` a
   `polleria:tlaquepaque` conservando tickets, outbox, cortes, precios, historial y trabajos de
@@ -86,7 +86,7 @@
   no se reasignan al cambiar de usuario.
   RF: RF-026-10…12, 18, 19, 22, 23
 
-- [ ] **T-026-07 · Ticket, precios y respaldo por sucursal**
+- [x] **T-026-07 · Ticket, precios y respaldo por sucursal**
   Encabezado con «Pollería El Wero», nombre corto y dirección de la sucursal de la venta, sin
   teléfono. Precios de catálogo y hojas diarias por sucursal con `catalog_meta` propio.
   Respaldo con `branch_id`; bloquear restauración de otra sucursal sin fusionar; permitir la
@@ -95,7 +95,7 @@
   sucursal y las pruebas de restauración bloquean lo ajeno sin borrar filas.
   RF: RF-026-08, 12…14, 22
 
-- [ ] **T-026-08 · Shell de administrador**
+- [x] **T-026-08 · Shell de administrador**
   Vista remota para `admin` con resumen, ventas, reportes, historial y edición de precios por
   sucursal o consolidado donde aplique; cada escritura exige y registra `branch_id`. Ocultar
   Venta, Carrito, impresión de tickets, anulación, respaldo local y cortes locales; sin selector
@@ -115,7 +115,7 @@
   Hecho cuando las ventas existentes conservan datos, las cuatro cuentas funcionan, las rutas
   de negocio exigen sesión y cada dispositivo sincroniza con su sucursal.
 
-- [ ] **T-026-10 · Tests y puerta de calidad**
+- [x] **T-026-10 · Tests y puerta de calidad**
   Cubrir login, scrypt, rate limit entre procesos, permisos por ruta, RLS, migración/backfill,
   downgrade con guarda, unicidad de `catalog_meta` por sucursal, idempotencia cruzada entre
   sucursales, copia/migración de Dexie, cambio de usuario con outbox pendiente, expiración
@@ -128,3 +128,13 @@
   nombre/dirección, privacidad entre sucursales, admin sin acciones de venta, sesión offline,
   restauración de respaldo propio/ajeno y, si aplica, dispositivo suplente.
   Hecho cuando el dueño valida en campo y confirma la puesta en marcha.
+
+
+## Notas de implementación (2026-12-28)
+
+- Puerta local verde: backend 79 passed + 4 skipped (integración PostgreSQL omitida sin
+  `TEST_DATABASE_URL`); frontend 375 tests en 60 archivos; `ruff`, `lint`, `typecheck`,
+  `build`, `seed:check` e `images:check` verdes.
+- La migración `0006_multisucursal` no se aplicó a producción; `master` no se tocó.
+- T-026-09 (corte/despliegue) y T-026-11 (validación en campo) quedan pendientes del dueño.
+- Runbook completo en `docs/multisucursal-026.md`; seguridad en `docs/seguridad.md`.

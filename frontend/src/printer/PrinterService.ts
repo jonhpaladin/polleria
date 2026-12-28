@@ -1,3 +1,4 @@
+import { currentBranch } from "@/lib/auth";
 import type { PolleriaDb } from "@/lib/db";
 import { getDb } from "@/lib/db";
 import type { PrinterAdapter } from "@/printer/adapters/types";
@@ -335,12 +336,12 @@ export class PrinterService {
     } catch (cause) {
       console.warn("PRINT_RAWBT_SETTLE_FAILED", cause);
     }
-    openRawBt(toPrintTicket(ticket), this.state.codepage);
+    openRawBt(toPrintTicket(ticket), this.state.codepage, this.branchHeader());
     this.patch({ message: "RawBT abierto para imprimir por Bluetooth clásico." });
   }
 
   async printTestWithRawBt(): Promise<void> {
-    openRawBtDiagnostic(this.state.codepage);
+    openRawBtDiagnostic(this.state.codepage, this.branchHeader());
     this.markRawBtReady();
     this.patch({ message: "RawBT abierto con el ticket de prueba." });
   }
@@ -509,12 +510,18 @@ export class PrinterService {
     }
   }
 
+  private branchHeader(): { branchName?: string; branchAddress?: string } {
+    const branch = currentBranch();
+    return branch ? { branchName: branch.name, branchAddress: branch.address } : {};
+  }
+
   private encoderOptions(diagnostic = false) {
     return {
       language: this.device?.language,
       codepageMapping: this.device?.codepageMapping,
       codepage: this.state.codepage,
       diagnostic,
+      ...this.branchHeader(),
     };
   }
 
@@ -567,9 +574,14 @@ function toSavedDeviceFromStored(saved: StoredDevice): SavedPrinterDevice {
 }
 
 let defaultService: PrinterService | null = null;
+let defaultServiceDb: PolleriaDb | null = null;
 
 export function getPrinterService(): PrinterService {
-  defaultService ??= new PrinterService();
+  const db = getDb();
+  if (!defaultService || defaultServiceDb !== db) {
+    defaultService = new PrinterService({ db });
+    defaultServiceDb = db;
+  }
   return defaultService;
 }
 

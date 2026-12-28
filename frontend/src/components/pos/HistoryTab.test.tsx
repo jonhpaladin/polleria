@@ -160,7 +160,7 @@ describe("HistoryTab", () => {
     );
   });
 
-  it("avisa si falta la clave para consultar ventas sincronizadas", async () => {
+  it("avisa si la sesión no sirve para consultar ventas sincronizadas", async () => {
     const db = newDb();
     const fetchRemote = vi.fn(
       async (): Promise<RemoteSalesResult> => ({ sales: [], error: "auth" }),
@@ -170,7 +170,7 @@ describe("HistoryTab", () => {
 
     expect(
       await screen.findByText(
-        "Configura la clave del local para ver las ventas sincronizadas de otros equipos.",
+        "La sesión venció o no es válida; inicia sesión de nuevo para ver las ventas sincronizadas.",
       ),
     ).toBeInTheDocument();
   });

@@ -1,3 +1,4 @@
+import { branchIdFromDbName, isBranchSlug, LEGACY_BRANCH_ID } from "@/lib/branch";
 import { businessDate } from "@/lib/dailyPrices";
 import type { PolleriaDb } from "@/lib/db";
 import {
@@ -8,6 +9,13 @@ import {
 } from "@/types/backup";
 
 export const BACKUP_FILENAME_PREFIX = "polleria-respaldo";
+
+export class BackupBranchMismatchError extends Error {
+  constructor() {
+    super("Este respaldo pertenece a otra sucursal y no se puede restaurar aquí.");
+    this.name = "BackupBranchMismatchError";
+  }
+}
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const PAYMENT_METHODS = new Set(["cash", "card", "transfer"]);
 const PRICE_SOURCES = new Set(["lista", "promocion", "mayoreo", "manual"]);
@@ -188,6 +196,12 @@ export function validateBackup(raw: unknown): BackupValidation {
   if (!isIsoDate(raw.exportedAt)) {
     return { ok: false, error: "El respaldo no tiene una fecha de exportación válida." };
   }
+  if (
+    raw.branchId !== undefined &&
+    (typeof raw.branchId !== "string" || !isBranchSlug(raw.branchId))
+  ) {
+    return { ok: false, error: "El respaldo tiene una sucursal inválida." };
+  }
   if (!Array.isArray(raw.tickets) || !raw.tickets.every(isTicket)) {
     return { ok: false, error: "El respaldo tiene tickets inválidos." };
   }
@@ -211,6 +225,7 @@ export function validateBackup(raw: unknown): BackupValidation {
   const backup: BackupPayload = {
     format: BACKUP_FORMAT,
     version: BACKUP_VERSION,
+    ...(typeof raw.branchId === "string" ? { branchId: raw.branchId } : {}),
     exportedAt: String(raw.exportedAt),
     counts: countsOf({
       tickets: raw.tickets as BackupPayload["tickets"],
@@ -240,9 +255,11 @@ export async function buildBackup(db: PolleriaDb, now = new Date()): Promise<Bac
     ...tickets.map((ticket) => ticket.localFolio),
   );
 
+  const branchId = branchIdFromDbName(db.name);
   return {
     format: BACKUP_FORMAT,
     version: BACKUP_VERSION,
+    ...(branchId ? { branchId } : {}),
     exportedAt: now.toISOString(),
     counts: countsOf({ tickets, outbox, cashCuts, dailyPrices }),
     lastLocalFolio,
@@ -275,6 +292,11 @@ export async function restoreBackup(
   db: PolleriaDb,
   backup: BackupPayload,
 ): Promise<RestoreResult> {
+  const targetBranch = branchIdFromDbName(db.name);
+  const backupBranch = backup.branchId ?? LEGACY_BRANCH_ID;
+  if (targetBranch !== null && targetBranch !== backupBranch) {
+    throw new BackupBranchMismatchError();
+  }
   return db.transaction(
     "rw",
     db.tickets,

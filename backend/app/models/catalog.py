@@ -13,7 +13,6 @@ from sqlalchemy import (
     Index,
     Integer,
     Numeric,
-    SmallInteger,
     Text,
     UniqueConstraint,
     text,
@@ -64,13 +63,16 @@ class Product(Base):
 class ProductPrice(Base):
     __tablename__ = "product_prices"
     __table_args__ = (
-        UniqueConstraint("product_id", "tier", name="product_prices_product_tier_key"),
+        UniqueConstraint(
+            "branch_id", "product_id", "tier", name="product_prices_branch_product_tier_key"
+        ),
         CheckConstraint(
             "tier IN ('lista','promocion','mayoreo')", name="product_prices_tier_valid"
         ),
         CheckConstraint("price > 0", name="product_prices_price_positive"),
         Index(
             "product_prices_one_default_idx",
+            "branch_id",
             "product_id",
             unique=True,
             postgresql_where=text("is_default"),
@@ -78,6 +80,9 @@ class ProductPrice(Base):
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    branch_id: Mapped[str] = mapped_column(
+        Text, ForeignKey("branches.id", ondelete="RESTRICT"), nullable=False
+    )
     product_id: Mapped[str] = mapped_column(
         Text, ForeignKey("products.id", ondelete="CASCADE"), nullable=False
     )
@@ -89,10 +94,11 @@ class ProductPrice(Base):
 
 
 class CatalogMeta(Base):
-    """Fila única con la versión del catálogo que consume el cliente."""
+    """Versión de catálogo/precios que consume cada sucursal."""
 
     __tablename__ = "catalog_meta"
-    __table_args__ = (CheckConstraint("id = 1", name="catalog_meta_single_row"),)
 
-    id: Mapped[int] = mapped_column(SmallInteger, primary_key=True)
+    branch_id: Mapped[str] = mapped_column(
+        Text, ForeignKey("branches.id", ondelete="CASCADE"), primary_key=True
+    )
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

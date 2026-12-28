@@ -1,6 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
+import { AdminApp } from "@/components/admin/AdminApp";
+import { LoginScreen } from "@/components/auth/LoginScreen";
 import { formatUpdatedAt, selectProducts, visibleCategories } from "@/lib/catalog";
+import { AUTH_REQUIRED_EVENT, clearSession, getSession, type Session } from "@/lib/auth";
+import { logout as logoutRequest } from "@/lib/authApi";
+import { LEGACY_BRANCH_ID } from "@/lib/branch";
+import { activateBranchDb, deactivateDb, migrateLegacyDb } from "@/lib/db";
 import { useCatalog } from "@/hooks/useCatalog";
 import { useBackupStatus } from "@/hooks/useBackupStatus";
 import { useDailyPrices } from "@/hooks/useDailyPrices";
@@ -24,7 +30,6 @@ import { SyncBadge } from "@/components/pos/SyncBadge";
 import { PrinterBadge } from "@/components/printer/PrinterDialog";
 import { UpdateBanner } from "@/components/ui/UpdateBanner";
 import { BrandMark } from "@/components/ui/BrandMark";
-import { DeviceKeyDialog } from "@/components/ui/DeviceKeyDialog";
 import type { Product } from "@/types/catalog";
 
 type Tab = "sale" | "cart" | "prices" | "reports" | "history" | "backup";
@@ -38,14 +43,22 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "backup", label: "Respaldo" },
 ];
 
-export default function App() {
+interface BranchAppProps {
+  session: Session;
+  authExpired: boolean;
+  onLogout: () => void | Promise<void>;
+  onReauth: () => void;
+}
+
+function BranchApp({ session, authExpired, onLogout, onReauth }: BranchAppProps) {
+  const branch = session.user.branch;
+  const branchId = session.user.branchId ?? "tlaquepaque";
   const [activeTab, setActiveTab] = useState<Tab>("sale");
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [adminOpen, setAdminOpen] = useState(false);
-  const [deviceKeyOpen, setDeviceKeyOpen] = useState(false);
   const { catalog, origin, online, selectedCategory, selectCategory, refresh } = useCatalog();
   const backupOverdue = useBackupStatus();
-  const sync = useSync({ online });
+  const sync = useSync({ online, branchId });
   const printer = usePrinter();
   const dailyPrices = useDailyPrices(catalog);
   const reports = useReports({
@@ -73,6 +86,7 @@ export default function App() {
   const selectedDailyPrice = selectedProduct
     ? dailyPrices.rows.find((row) => row.productId === selectedProduct.id)
     : undefined;
+  const needsLogin = sync.authRequired || authExpired;
 
   return (
     <div className="min-h-dvh overflow-x-hidden bg-cream-50">
@@ -86,7 +100,7 @@ export default function App() {
             </span>
             <div className="min-w-0">
               <p className="text-[0.65rem] font-bold uppercase tracking-[0.18em] text-brand-700">
-                Pollería
+                Pollería · {branch?.name ?? branchId}
               </p>
               <h1 className="truncate text-2xl font-black leading-none tracking-tight text-brand-700">
                 El Wero
@@ -120,23 +134,31 @@ export default function App() {
                 />
               </svg>
             </button>
+            <button
+              type="button"
+              onClick={() => void onLogout()}
+              aria-label={`Cerrar sesión de ${session.user.username}`}
+              className="min-h-12 rounded-full border border-stone-300 bg-white px-4 text-sm font-bold text-stone-700"
+            >
+              Salir
+            </button>
           </div>
         </div>
       </header>
 
-      {sync.authRequired ? (
+      {needsLogin ? (
         <div className="border-b border-amber-300 bg-amber-50">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm text-amber-900">
             <p>
-              Falta la clave del local o es incorrecta. Las ventas siguen guardadas y se enviarán
-              al configurarla.
+              La sesión venció o fue revocada. Puedes seguir cobrando sin red: tus ventas y
+              pendientes siguen guardados; inicia sesión de nuevo para sincronizar.
             </p>
             <button
               type="button"
-              onClick={() => setDeviceKeyOpen(true)}
+              onClick={onReauth}
               className="min-h-12 rounded-full bg-amber-900 px-4 font-bold text-white"
             >
-              Configurar
+              Iniciar sesión
             </button>
           </div>
         </div>
@@ -268,19 +290,143 @@ export default function App() {
         <AdminDialog
           onClose={() => setAdminOpen(false)}
           onPublished={() => void refresh()}
-          onConfigureDeviceKey={() => {
-            setAdminOpen(false);
-            setDeviceKeyOpen(true);
-          }}
-        />
-      ) : null}
-
-      {deviceKeyOpen ? (
-        <DeviceKeyDialog
-          onClose={() => setDeviceKeyOpen(false)}
-          onSaved={() => void sync.drain()}
         />
       ) : null}
     </div>
+  );
+}
+
+function BranchGate({
+  session,
+  authExpired,
+  onLogout,
+  onReauth,
+}: BranchAppProps) {
+  const branchId = session.user.branchId;
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function prepare() {
+      if (!branchId) {
+        setError("La sesión no tiene sucursal.");
+        return;
+      }
+      try {
+        // Antes de abrir Tlaquepaque se copia la base histórica `polleria` sin borrarla.
+        if (branchId === LEGACY_BRANCH_ID) {
+          await migrateLegacyDb();
+        }
+        await activateBranchDb(branchId);
+        if (!cancelled) setReady(true);
+      } catch (cause: unknown) {
+        console.warn("BRANCH_DB_PREPARE_FAILED", cause);
+        if (!cancelled) setError("No se pudo abrir la base local de esta sucursal.");
+      }
+    }
+    void prepare();
+    return () => {
+      cancelled = true;
+      deactivateDb();
+    };
+  }, [branchId]);
+
+  if (error) {
+    return (
+      <main className="grid min-h-dvh place-items-center bg-cream-50 px-4">
+        <div className="w-full max-w-sm space-y-3 rounded-2xl border border-stone-200 bg-white p-6">
+          <h1 className="text-lg font-black text-brand-700">No se pudo abrir la tablet</h1>
+          <p role="alert" className="text-sm text-stone-600">
+            {error}
+          </p>
+          <button
+            type="button"
+            onClick={() => void onLogout()}
+            className="min-h-12 w-full rounded-lg bg-brand-600 px-4 font-bold text-white"
+          >
+            Volver al inicio de sesión
+          </button>
+        </div>
+      </main>
+    );
+  }
+
+  if (!ready) {
+    return (
+      <main className="grid min-h-dvh place-items-center bg-cream-50 px-4">
+        <p className="text-sm font-semibold text-stone-600">Preparando la tablet…</p>
+      </main>
+    );
+  }
+
+  return (
+    <BranchApp
+      key={`${branchId}:${session.user.username}`}
+      session={session}
+      authExpired={authExpired}
+      onLogout={onLogout}
+      onReauth={onReauth}
+    />
+  );
+}
+
+export default function App() {
+  const [session, setSession] = useState<Session | null>(() => getSession());
+  const [authExpired, setAuthExpired] = useState(false);
+  const [loginExpired, setLoginExpired] = useState(false);
+
+  useEffect(() => {
+    const onAuthRequired = () => {
+      if (getSession()) setAuthExpired(true);
+    };
+    window.addEventListener(AUTH_REQUIRED_EVENT, onAuthRequired);
+    return () => window.removeEventListener(AUTH_REQUIRED_EVENT, onAuthRequired);
+  }, []);
+
+  const handleLoggedIn = (next: Session) => {
+    setSession(next);
+    setAuthExpired(false);
+    setLoginExpired(false);
+  };
+
+  const handleLogout = async () => {
+    await logoutRequest();
+    deactivateDb();
+    setSession(null);
+    setAuthExpired(false);
+    setLoginExpired(false);
+  };
+
+  const handleReauth = () => {
+    clearSession();
+    deactivateDb();
+    setSession(null);
+    setAuthExpired(false);
+    setLoginExpired(true);
+  };
+
+  if (!session) {
+    return <LoginScreen expired={loginExpired} onLoggedIn={handleLoggedIn} />;
+  }
+
+  if (session.user.role === "admin") {
+    return (
+      <AdminApp
+        session={session}
+        onLogout={handleLogout}
+        authExpired={authExpired}
+        onReauth={handleReauth}
+      />
+    );
+  }
+
+  return (
+    <BranchGate
+      session={session}
+      authExpired={authExpired}
+      onLogout={handleLogout}
+      onReauth={handleReauth}
+    />
   );
 }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { fetchCatalog } from "@/lib/api";
+import { CatalogApiError, fetchCatalog } from "@/lib/api";
 import { validateCatalogPayload } from "@/lib/catalog";
 import {
   loadCatalog,
@@ -64,7 +64,10 @@ export function useCatalog(options: UseCatalogOptions = {}): UseCatalogResult {
       try {
         raw = await deps.fetchRemote();
       } catch (error) {
-        setOnline(false);
+        // Una sesión vencida no significa estar sin red; el banner de auth se encarga.
+        if (!(error instanceof CatalogApiError && error.status === 401)) {
+          setOnline(false);
+        }
         console.warn("CATALOG_REFRESH_FAILED", error);
         return;
       }

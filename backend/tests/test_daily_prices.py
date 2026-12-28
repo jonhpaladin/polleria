@@ -60,7 +60,7 @@ def test_daily_prices_save_and_read_without_key_during_hotfix(
             "updated_at_utc": "2026-12-23T15:00:00Z",
         },
     ]
-    assert fake_daily_price_repository.sheets[date(2026, 12, 23)].rows
+    assert fake_daily_price_repository.sheets[("tlaquepaque", date(2026, 12, 23))].rows
 
 
 def test_daily_prices_empty_sheet_is_valid_response(client: TestClient) -> None:
