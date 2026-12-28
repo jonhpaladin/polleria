@@ -13,8 +13,8 @@
   RF: RF-026-06, 09
 
 - [ ] **T-026-02 · Semilla de sucursales y precios**
-  Sembrar `tere`, `tlaquepaque` y `zapopan`; copiar los precios vigentes a las nuevas
-  sucursales y confirmar direcciones.
+  Sembrar `tere` (Juan Álvarez 1430A), `tlaquepaque` (Porvenir 275) y `zapopan` (Emiliano
+  Zapata 40); copiar los precios vigentes a las nuevas sucursales.
   Hecho cuando las 3 sucursales existen con los 36 productos y precios independientes.
   RF: RF-026-07, 08, 09
 
@@ -70,6 +70,6 @@
   Hecho cuando lint, typecheck, test, build, seed:check, images:check, pytest y ruff pasan.
 
 - [ ] **T-026-11 · Validar con el dueño**
-  Configurar los 4 usuarios, revisar direcciones y confirmar privacidad entre sucursales y la
-  vista global de `admin`.
+  Configurar los 4 usuarios, validar las direcciones en los tickets y confirmar privacidad
+  entre sucursales y la vista global de `admin`.
   Hecho cuando el dueño valida en campo.

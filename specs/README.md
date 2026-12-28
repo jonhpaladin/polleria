@@ -287,8 +287,9 @@ dirección de la sucursal. La spec 026 cambia las claves por login de usuarios y
 **Objetivo**: misma PWA para `tere`, `tlaquepaque` y `zapopan`; cada usuario ve y edita solo su
 sucursal, `admin` ve todas y puede administrar precios. Mismo catálogo de 36 productos con
 precios por sucursal, ventas e historial privados, ticket con dirección por sucursal y operación
-offline después del login. Pendientes: direcciones de Tere y Zapopan, alcance de `admin`,
-contraseñas y manejo del dispositivo compartido.
+offline después del login. Direcciones: Tere (Juan Álvarez 1430A), Tlaquepaque (Porvenir 275)
+y Zapopan (Emiliano Zapata 40). Pendientes: alcance de `admin`, contraseñas y manejo del
+dispositivo compartido.
 
 ## 020 — Historial remoto automático
 

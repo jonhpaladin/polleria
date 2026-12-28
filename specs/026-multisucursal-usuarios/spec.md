@@ -12,9 +12,9 @@ El negocio tendrá **3 sucursales** usando **la misma página/PWA**:
 
 | Usuario | Sucursal | Dirección |
 |---|---|---|
-| `tere` | Tere (Santa Tere) | por definir |
+| `tere` | Tere (Santa Tere) | Juan Álvarez 1430A |
 | `tlaquepaque` | Tlaquepaque | Porvenir 275 (ya existente) |
-| `zapopan` | Zapopan | por definir |
+| `zapopan` | Zapopan | Emiliano Zapata 40 |
 | `admin` | Administrador de las 3 | — |
 
 Las tres sucursales venden el **mismo catálogo de 36 productos**; solo cambian los precios y
@@ -30,8 +30,8 @@ sesión.
 
 - **D-026-01**: una sola URL/PWA para todas las sucursales; el usuario determina la sucursal.
 - **D-026-02**: usuarios iniciales `tere`, `tlaquepaque`, `zapopan` y `admin`.
-- **D-026-03**: `tlaquepaque` ya existe y conserva la dirección «Porvenir 275»; las otras dos
-  sucursales son nuevas.
+- **D-026-03**: `tlaquepaque` ya existe y conserva la dirección «Porvenir 275»; `tere` usa
+  «Juan Álvarez 1430A» y `zapopan` usa «Emiliano Zapata 40».
 - **D-026-04**: los 36 productos son compartidos; cada sucursal maneja sus precios.
 - **D-026-05**: las ventas e historial de cada sucursal son privados; `admin` ve todo.
 - **D-026-06**: `admin` es un rol global, no una sucursal.
@@ -121,10 +121,10 @@ sesión.
 
 ## Preguntas para revisar antes de implementar
 
-- [ ] ¿Cuáles son las direcciones exactas de **Tere** y **Zapopan** (y teléfono si va en el
-  ticket)?
-- [ ] ¿Los nombres visibles son «Tere», «Tlaquepaque» y «Zapopan», o «Santa Tere» para la
-  primera?
+- [x] Direcciones confirmadas: Tere en **Juan Álvarez 1430A**, Tlaquepaque en **Porvenir 275**
+  y Zapopan en **Emiliano Zapata 40**.
+- [ ] ¿Se imprime algún teléfono en el ticket? ¿Los nombres visibles son «Tere»,
+  «Tlaquepaque» y «Zapopan», o «Santa Tere» para la primera?
 - [ ] ¿Cada dispositivo queda fijo a una sucursal o cualquier usuario puede entrar desde
   cualquier dispositivo? Si un mismo dispositivo puede cambiar de usuario, ¿aprobamos bases
   locales separadas por sucursal (recomendado) y migrar la base actual a `tlaquepaque`?

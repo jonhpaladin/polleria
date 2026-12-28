@@ -43,8 +43,8 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - 023: corte muestra datos del backend y ventas sincronizadas solo lectura si el local está vacío; usa reporte efectivo al cerrar caja; falta validar en laptop.
 - 024: botón en Corte imprime resumen (ventas, total, categorías) y todos los tickets del día por RawBT; remotos como `Venta <UUID>`; anulados marcados; falta validar en campo.
 - 025: Historial muestra gráfica nativa de ventas activas por día según el rango, con días en cero, máximo y días con ventas; mezcla ventas locales y sincronizadas; falta validar.
-- 026 (en revisión, sin implementar): misma PWA con login `tere`/`tlaquepaque`/`zapopan`/`admin`; catálogo compartido con precios por sucursal; ventas e historial privados; `admin` global; offline tras login y base local por sucursal. Pendientes: direcciones, contraseñas y alcance de admin.
+- 026 (en revisión, sin implementar; rama `feat/026-multisucursal-usuarios`): misma PWA con login `tere`/`tlaquepaque`/`zapopan`/`admin`; catálogo compartido con precios por sucursal; ventas e historial privados; `admin` global; offline tras login y base local por sucursal. Direcciones: Tere Juan Álvarez 1430A, Tlaquepaque Porvenir 275, Zapopan Emiliano Zapata 40. Pendientes: contraseñas, alcance de admin y manejo del dispositivo compartido.
 ## Próximos pasos
-1. Revisar y aprobar la spec 026; resolver direcciones de Tere/Zapopan y manejo de admin.
+1. Revisar y aprobar la spec 026 en `feat/026-multisucursal-usuarios`; definir contraseñas, alcance de admin y dispositivo compartido.
 2. Confirmar en Supabase las ventas pendientes del otro dispositivo; respaldar y luego hacer fase B de 021 (la sustituye 026).
 3. Verificación de campo: respaldo/restauración y anulación en la tablet; 010 solo con segunda caja.
