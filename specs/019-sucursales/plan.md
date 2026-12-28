@@ -1,6 +1,7 @@
 # Plan 019 — Sucursales (notas para retomar)
 
-> Estado: planificado. No implementar hasta terminar los cambios de respaldo automático.
+> **Reemplazado por la spec 026 (2026-12-27).** No implementar; conservar solo como
+> antecedente de la decisión de sucursales.
 
 1. **Backend**: crear `branches`; agregar `branch_id` a precios, ventas y metadatos; migrar
    datos actuales a la sucursal «Porvenir 275»; claves por sucursal y `require_branch` para

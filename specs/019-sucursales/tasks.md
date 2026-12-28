@@ -1,8 +1,10 @@
 # Tareas 019 — Sucursales
 
+> **Reemplazadas por las tareas de la spec 026 (2026-12-27).** No implementar.
+
 - Spec: `specs/019-sucursales/spec.md`
 - Plan: `specs/019-sucursales/plan.md`
-- Estado: planificada (2026-12-17); no implementar todavía
+- Estado: reemplazada por 026; no implementar
 
 ## Fase 1 — Backend y migración
 

@@ -23,18 +23,19 @@ sus dudas estén resueltas; aquí solo se fija el orden y el porqué.
 | 016 | `016-simplificar-admin` | RawBT como método principal y administración sin clave | 008, 015 | cerrada por ratificación del dueño (2026-12-15) |
 | 017 | `017-catalogo-precios` | Catálogo de 36 productos con precios, unidades y prompts actualizados | 003, 007, 008 | activa (2026-12-16); falta validación e imágenes |
 | 018 | `018-hotfix-peso-ticket` | Peso editable en kilos y dirección Porvenir 275 en el ticket | 002, 005, 007, 009, 017 | activa (2026-12-16); falta validación en campo |
-| 019 | `019-sucursales` | 3 sucursales con dispositivo fijo, precios y ventas aisladas | 004, 006, 008, 011, 013, 017 | planificada (2026-12-17); datos faltantes |
+| 019 | `019-sucursales` | 3 sucursales con dispositivo fijo, precios y ventas aisladas | 004, 006, 008, 011, 013, 017 | reemplazada por 026 (2026-12-27) |
 | 020 | `020-historial-remoto` | Historial que consulta automáticamente ventas sincronizadas | 004, 008, 013, 017 | activa (2026-12-17); falta validación en campo |
 | 021 | `021-sincronizacion-automatica` | Hotfix de sync sin clave y registro automático de dispositivo | 004, 008, 019, 020 | activa (2026-12-23); fase A hecha, fase B pendiente |
 | 022 | `022-respaldo-precios-dia` | Respaldo automático de precios del día en Supabase | 002, 008, 014, 017, 021 | activa (2026-12-23); falta validar en campo |
 | 023 | `023-corte-remoto` | Corte del día con datos sincronizados del backend en otro dispositivo | 006, 020, 021, 022 | activa (2026-12-23); falta validar en campo |
 | 024 | `024-impresion-corte-dia` | Imprimir resumen del corte y todos los tickets del día en RawBT | 006, 009, 015, 020, 023 | activa (2026-12-23); falta validar en campo |
 | 025 | `025-grafica-ventas-historial` | Gráfica de ventas por día según el rango del Historial | 013, 020, 023 | activa (2026-12-24); falta validar en campo |
+| 026 | `026-multisucursal-usuarios` | Multi-sucursal con login (`tere`, `tlaquepaque`, `zapopan`) y `admin` global | 017, 020, 021, 022, 023, 024, 025 | en revisión (2026-12-27); no implementar hasta aprobación |
 
 Orden de trabajo: **003 imágenes y 009 impresión cerradas (2026-11-26)**; **014 responsive, 017
 catálogo, 018 hotfix de peso/ticket, 020 historial remoto, 021 sincronización y 022 respaldo de
-precios en curso**; **015 y 016 cerradas (2026-12-15)**; 019 sucursales planificada; 010
-multidispositivo queda condicional.
+precios en curso**; **015 y 016 cerradas (2026-12-15)**; 019 reemplazada por **026 en revisión**;
+010 multidispositivo queda condicional.
 
 ## 002 — Venta offline
 
@@ -271,13 +272,23 @@ rajas y dejar prompts para las imágenes nuevas.
 único en Complementos a $100/kg; Momias por kilo a $100; los productos no listados se conservan;
 36 imágenes WebP integradas y 0 respaldos; los tickets históricos no se tocan.
 
-## 019 — Sucursales (planificada)
+## 019 — Sucursales (reemplazada por 026)
 
-**Estado**: planificada (2026-12-17); no implementar hasta terminar el historial remoto.
+**Estado**: reemplazada por la spec 026 (2026-12-27); no implementar.
 
-**Objetivo**: 3 sucursales con el mismo nombre y dirección propia; un dispositivo fijo por
-sucursal, precios por sucursal, ventas e historial aislados por clave y ticket con la dirección
-de la sucursal. Faltan las direcciones de las sucursales 2 y 3 y confirmar el flujo de reemplazo.
+**Objetivo original**: 3 sucursales con el mismo nombre y dirección propia; un dispositivo fijo
+por sucursal, precios por sucursal, ventas e historial aislados por clave y ticket con la
+dirección de la sucursal. La spec 026 cambia las claves por login de usuarios y agrega `admin`.
+
+## 026 — Multi-sucursal con usuarios (en revisión)
+
+**Estado**: en revisión (2026-12-27); no implementar hasta aprobación del dueño.
+
+**Objetivo**: misma PWA para `tere`, `tlaquepaque` y `zapopan`; cada usuario ve y edita solo su
+sucursal, `admin` ve todas y puede administrar precios. Mismo catálogo de 36 productos con
+precios por sucursal, ventas e historial privados, ticket con dirección por sucursal y operación
+offline después del login. Pendientes: direcciones de Tere y Zapopan, alcance de `admin`,
+contraseñas y manejo del dispositivo compartido.
 
 ## 020 — Historial remoto automático
 

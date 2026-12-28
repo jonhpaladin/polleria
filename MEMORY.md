@@ -1,8 +1,8 @@
 # MEMORY.md — Memoria de Arquitectura y Estado del POS
 Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo que ya no te aporte
 
-## Estado actual (2026-12-24)
-- Specs 001…013 cerradas; 014, 017, 018, 020, 021, 022, 023, 024 y 025 activas; 019 planificada; 015 y 016 cerradas; 010 condicional.
+## Estado actual (2026-12-27)
+- Specs 001…013 cerradas; 014, 017, 018, 020, 021, 022, 023, 024 y 025 activas; 019 reemplazada por **026 en revisión**; 015 y 016 cerradas; 010 condicional.
 - 003/017: 36 WebP 512×512 precacheadas para 36 productos activos; 1.69 MB; 0 respaldos; sin bebidas.
 - 008: administración de precios, clave del local y RLS desplegadas; `DEVICE_KEY` en Render; `ADMIN_KEY` eliminada por 016.
 - Catálogo real con 36 productos activos (Momias $100/kg incluido); 20 inactivos.
@@ -43,8 +43,8 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - 023: corte muestra datos del backend y ventas sincronizadas solo lectura si el local está vacío; usa reporte efectivo al cerrar caja; falta validar en laptop.
 - 024: botón en Corte imprime resumen (ventas, total, categorías) y todos los tickets del día por RawBT; remotos como `Venta <UUID>`; anulados marcados; falta validar en campo.
 - 025: Historial muestra gráfica nativa de ventas activas por día según el rango, con días en cero, máximo y días con ventas; mezcla ventas locales y sincronizadas; falta validar.
-
+- 026 (en revisión, sin implementar): misma PWA con login `tere`/`tlaquepaque`/`zapopan`/`admin`; catálogo compartido con precios por sucursal; ventas e historial privados; `admin` global; offline tras login y base local por sucursal. Pendientes: direcciones, contraseñas y alcance de admin.
 ## Próximos pasos
-1. Confirmar en Supabase las ventas pendientes del otro dispositivo; respaldar y luego hacer fase B de 021.
-2. Verificación de campo: respaldo/restauración y anulación en la tablet.
-3. Definir direcciones y arrancar 019; 010 solo con segunda caja.
+1. Revisar y aprobar la spec 026; resolver direcciones de Tere/Zapopan y manejo de admin.
+2. Confirmar en Supabase las ventas pendientes del otro dispositivo; respaldar y luego hacer fase B de 021 (la sustituye 026).
+3. Verificación de campo: respaldo/restauración y anulación en la tablet; 010 solo con segunda caja.

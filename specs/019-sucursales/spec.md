@@ -1,6 +1,9 @@
 # Spec 019 — Sucursales (3 locales, un dispositivo por sucursal)
 
-- Estado: planificada (2026-12-17); se implementa después de los cambios de respaldo
+> **Reemplazada por la spec 026 (2026-12-27).** No implementar: el acceso pasa a ser por
+> login de usuarios (`tere`, `tlaquepaque`, `zapopan`) y `admin` global.
+
+- Estado: reemplazada por 026; no implementar
 - Spec activa: no
 - Depende de: 004, 006, 008, 011, 013 y 017
 - Fecha propuesta: 2026-12-17
