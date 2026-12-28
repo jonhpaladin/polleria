@@ -1,6 +1,6 @@
 # Constitución — Pollería el wero
 
-Versión 1.0 · 2026-11-11 · Ratificada por el dueño del proyecto
+Versión 1.1 · 2026-12-28 · Ratificada por el dueño del proyecto
 Ámbito: todo el repositorio (`frontend/`, `backend/`, `docs/`, `specs/`).
 
 Toda spec, plan y tarea debe cumplir estos principios. Si una tarea no puede cumplirlos,
@@ -10,10 +10,13 @@ se detiene y se pregunta; no se negocia en silencio.
 
 POS táctil de mostrador para una pollería. Cobra en celular o tablet sin depender de la
 red y sincroniza con el backend cuando hay conexión. El MVP cubre: catálogo con precios,
-venta por pieza y por kilo, ticket, corte de caja y reportes por día.
+venta por pieza y por kilo, ticket, corte de caja y reportes por día. Desde la spec 026 se
+incluye multi-sucursal (Tere, Tlaquepaque y Zapopan) con usuarios de sucursal y un `admin`
+global de consulta y edición de precios.
 
-Fuera del alcance hasta que se pida explícitamente: facturación fiscal, multi-sucursal,
-e-commerce, autenticación multi-rol y cualquier integración con terceros.
+Fuera del alcance hasta que se pida explícitamente: facturación fiscal, e-commerce,
+inventario o transferencias entre sucursales, roles distintos a los aprobados en la spec 026
+y cualquier integración con terceros.
 
 ## 2. Principios innegociables
 
@@ -64,9 +67,9 @@ pendiente, y se pregunta antes. Nunca se borra IndexedDB para "arreglar" un bug 
 producción.
 
 **P9. Alcance mínimo y dependencias aprobadas.**
-KISS/YAGNI: no se añaden funciones no pedidas, auth multi-rol, microservicios ni capas de
-abstracción "por si acaso". Toda dependencia de producción nueva requiere aprobación
-explícita antes de instalarse. Las de desarrollo se justifican en el plan.
+KISS/YAGNI: no se añaden funciones no pedidas, roles no aprobados por la spec activa,
+microservicios ni capas de abstracción "por si acaso". Toda dependencia de producción nueva
+requiere aprobación explícita antes de instalarse. Las de desarrollo se justifican en el plan.
 
 **P10. Idioma.**
 Identificadores de código en inglés (`sellTicket`, `priceCents`, `gramsToKg`). Interfaz,
@@ -125,3 +128,12 @@ Una tarea solo se marca `[x]` cuando:
   motivo; no se convierte en práctica permanente por repetición.
 - **Secretos**: solo por variables de entorno (`.env` fuera de git). Nunca en
   `AGENTS.md`, `MEMORY.md`, specs, código ni logs.
+
+## 7. Historial de enmiendas
+
+- **v1.1 · 2026-12-28 · Ratificada por el dueño.** Se enmiendan la sección 1 y el principio
+  P9 para permitir multi-sucursal (Tere, Tlaquepaque y Zapopan) con usuarios de sucursal y un
+  `admin` global de consulta y edición de precios, conforme a la spec 026. Motivo: operar tres
+  sucursales desde una sola PWA con ventas, precios e historial privados por sucursal. Impacto:
+  la spec 019 queda reemplazada y la fase B de 021 se sustituye por sesiones de usuario de 026.
+  No autoriza roles adicionales, inventario ni transferencias entre sucursales.
